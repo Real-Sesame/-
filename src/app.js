@@ -2475,7 +2475,7 @@ function applyShare(d) {
   state.ov = ov; state.forced = d.f || {};
   state.settings = { ...DEFAULT_SETTINGS, ...(d.s || {}) };
   state.parties = (d.p || []).filter(p => SLOT[p.slot]).map(p => ({ slot: p.slot, ids: (p.ids || []).map(id => (id && CH[id]) ? id : null), locked: !!p.locked }));
-  state.plans = null; save(); ensureParties(); switchTab('tower-build');
+  state.plans = null; save(); ensureParties(); paintControls(); switchTab('tower-build');
 }
 function openShare(prefill) {
   $('#share-out').value = ''; $('#share-copy').disabled = true; $('#share-len').textContent = '';
@@ -2873,10 +2873,16 @@ function renderDB() {
 }
 
 /* ---------- 설정 · 테마 ---------- */
-function bindSettings() {
+function paintSettings() {
   const s = state.settings;
   $('#set-preset').value = s.preset; $('#set-lv').value = s.enemyLv; $('#set-res').value = s.baseRes; $('#set-rot').value = s.rot; $('#set-up').value = s.upcoming ? '1' : '0'; $('#set-pbias').value = String(s.presetBias ?? 8); $('#set-tbias').value = String(s.tierBias ?? 100);
+}
+// 공유 코드 · 계정 설정을 불러오면 state.settings가 통째로 바뀜 → 설정 칸과 선택 버튼을 새 값으로 다시 표시
+function paintControls() { paintSettings(); SEG_PAINT.forEach(f => f()); }
+function bindSettings() {
+  paintSettings();
   const upd = () => {
+    const s = state.settings; // 불러오기로 바뀔 수 있어 그때그때 읽음
     s.preset = $('#set-preset').value; s.enemyLv = +$('#set-lv').value || 100; s.baseRes = +$('#set-res').value || 0;
     s.rot = Math.max(0, +$('#set-rot').value || 0); s.upcoming = $('#set-up').value === '1'; s.presetBias = +$('#set-pbias').value; s.tierBias = +$('#set-tbias').value;
     save(); renderBuild(); toast('설정을 반영했습니다.');
@@ -2893,11 +2899,12 @@ function initTheme() {
   $('#btn-theme').addEventListener('click', () => { const next = effectiveTheme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', next); lsSet(LS_KEY + '-theme', next); paintThemeBtn(); });
   if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeBtn);
 }
+const SEG_PAINT = [];
 function bindSeg(id, getter, setter) {
   const seg = $(id);
   const paint = () => $$('button', seg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v) === String(getter())));
   $$('button', seg).forEach(b => b.addEventListener('click', () => { setter(b.dataset.v); paint(); }));
-  paint();
+  paint(); SEG_PAINT.push(paint);
 }
 
 /* ---------- 탭 ---------- */
@@ -4167,7 +4174,7 @@ function applyRemote(data, updated) {
     if (data && data.echo) lsSet(SYNC_KEYS[1], JSON.stringify(data.echo));
     if (data && data.codes) lsSet(SYNC_KEYS[2], JSON.stringify(data.codes));
   } finally { syncApplying = false; }
-  load(); state.ec = null; ensureParties();
+  load(); state.ec = null; ensureParties(); paintControls();
   AUTH.base = updated; AUTH.snap = payloadStr(); saveAuth();
   paintOwnedChip(); route(true);
 }
