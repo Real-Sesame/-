@@ -1,5 +1,6 @@
 /* 띵조 AUTO TEAM MAKER — 앱 코드 (Vite가 묶어서 배포) */
 import './styles/app.css';
+import { gk, pickDisjoint, pickPlans, scoreSlots } from './plans.js';
 import D_RAW_WEAPONS from './data/raw-weapons.json';
 import D_RAW_SETS from './data/raw-sets.json';
 import D_RAW_TOWER from './data/raw-tower.json';
@@ -1346,8 +1347,6 @@ function seasonAt(now) {
   return { n, start, end: start + 28 * DAY };
 }
 function latestSeasonWithData(n) { return TOWER_DB[n] ? n : null; }
-// 방랑자는 속성이 달라도 피로도를 공유 → 같은 캐릭터로 취급
-function gk(id) { return id && id.startsWith('rover_') ? 'rover' : id; }
 
 /* ===== 최적화 ===== */
 function isUpcoming(c) { return !!(c.upcoming || (c.release && Date.now() < c.release)); }
@@ -1400,36 +1399,6 @@ function* candidateTeamsGen(pool, ctx, opts = {}) {
 function teamPenalty(r, settings) {
   // 역경의 탑: 힐·실드가 전혀 없는 파티는 생존 위험 → 점수 10% 감점
   return (r.hasHeal || r.hasShield) ? 1 : 0.9;
-}
-
-function pickDisjoint(lists, symmetric, limit = 140) {
-  // lists: 슬롯별 후보(각 후보는 _s 점수 보유, 내림차순). 캐릭터가 겹치지 않으면서 _s 합이 최대인 조합
-  const k = lists.length;
-  const L = lists.map(l => l.slice().sort((a, b) => b._s - a._s).slice(0, limit));
-  const maxRest = new Array(k + 1).fill(0);
-  for (let i = k - 1; i >= 0; i--) maxRest[i] = maxRest[i + 1] + (L[i][0] ? L[i][0]._s : 0);
-  let best = -Infinity, bestSel = null, iter = 0;
-  function dfs(i, used, acc, sel, minIdx) {
-    if (++iter > 400000) return;
-    if (i === k) { if (acc > best) { best = acc; bestSel = sel.slice(); } return; }
-    if (acc + maxRest[i] <= best) return;
-    const list = L[i];
-    for (let x = symmetric ? minIdx : 0; x < list.length; x++) {
-      const t = list[x];
-      if (acc + t._s + maxRest[i + 1] <= best) break;
-      if (t.ids.some(id => id && used.has(gk(id)))) continue;
-      t.ids.forEach(id => id && used.add(gk(id)));
-      sel.push(t);
-      dfs(i + 1, used, acc + t._s, sel, x + 1);
-      sel.pop();
-      t.ids.forEach(id => id && used.delete(gk(id)));
-      if (iter > 400000) return;
-    }
-    // 이 슬롯을 비우는 선택(캐릭터 부족 시)
-    sel.push(null); dfs(i + 1, used, acc - 50, sel, minIdx); sel.pop();
-  }
-  dfs(0, new Set(), 0, [], 0);
-  return bestSel || [];
 }
 
 /* =====================================================================
