@@ -56,7 +56,7 @@ const RAW_BASE = D_RAW_BASE;
 const ECHO_MAIN = D_ECHO_MAIN;
 
 /* =====================================================================
-   MODEL DATA — 명조 3.7 (게임 데이터 + 커뮤니티 빌드 가이드 기반)
+   MODEL DATA — 명조 4.0 (게임 데이터 + 커뮤니티 빌드 가이드 기반)
    버프 표기
      s  : atk(공격력%) | flat(고정 공격력) | bonus(피해 보너스%) | amp(피해 심화/부스트%)
           cr(크리티컬%) | cd(크리티컬 피해%) | defign(방어 무시%) | defred(방어력 감소%) | res(저항 감소%) | final(최종 피해%)
@@ -77,7 +77,7 @@ const EL = {
 const EL_BY_ID = { 1: 'glacio', 2: 'fusion', 3: 'electro', 4: 'aero', 5: 'spectro', 6: 'havoc' };
 const WT = { 1: '대검', 2: '직검', 3: '권총', 4: '권갑', 5: '증폭기' };
 const DT = { n: '일반 공격', h: '강공격', s: '공명 스킬', l: '공명 해방', e: '에코 어빌리티', st: '이상 효과', c: '협동 공격', o: '반주 스킬', i: '변주 스킬' };
-const CAP_N = { chafe: '서리 효과', flare: '전자 효과', bane: '암흑 효과', erosion: '풍식 효과', frazzle: '광학 효과', fusionBurst: '불꽃 효과', tuneRupture: '조화 파동', tuneStrain: '조화 밀집', hack: '해킹', unison: '합일', shield: '실드', heal: '치유', coord: '협동 공격', echo: '에코 활용' };
+const CAP_N = { chafe: '서리 효과', flare: '전자 효과', bane: '암흑 효과', erosion: '풍식 효과', frazzle: '광학 효과', fusionBurst: '불꽃 효과', tuneRupture: '조화 파동', tuneStrain: '조화 밀집', tuneConcord: '조화 유지', hack: '해킹', unison: '합일', shield: '실드', heal: '치유', coord: '협동 공격', echo: '에코 활용' };
 const STATUS_CAPS = ['chafe', 'flare', 'bane', 'erosion', 'frazzle', 'fusionBurst'];
 const ROLE_N = { main: '메인 딜러', sub: '서브 딜러·버퍼', sup: '서포터' };
 
@@ -110,6 +110,7 @@ const WMOD = {
   21030015: [{ s: 'atk', v: 10, to: 'next', src: '부동의 안개' }],
   21030076: [{ s: 'hp', v: 12 }, { s: 'atk', v: 16, to: 'team', req: 'unison', wreq: 'heal', src: '럴러바이: 강공격으로 치료하면 파티에 「꿈으로 돌아간 영혼」 → 합일을 얻거나 대응하는 캐릭터의 공격력 16%(5재련 32%)' },
     { s: 'bonus', v: 24, dt: 'e', to: 'team', wreq: 'heal', src: '럴러바이: 강공격으로 치료하면 등장 캐릭터의 에코 어빌리티 피해 24%' }],
+  21030086: [{ s: 'hp', v: 12 }, { s: 'atk', v: 20, to: 'team', wielder: 'lucielle', src: '미야오: 자신의 HP를 10% 이상 3번 차감하면 파티 공격력 20%(5재련 40%), 30초' }],
   21030016: [{ s: 'atk', v: 12 }, { s: 'bonus', v: 48, dt: 's' }],
   21030026: [{ s: 'atk', v: 12 }, { s: 'bonus', v: 24, el: 'aero', req: 'erosion' }, { s: 'res', v: 10, el: 'aero', to: 'team', treq: 'erosion', src: '숲속의 아리아' }],
   21030036: [{ s: 'atk', v: 12 }, { s: 'amp', v: 24, dt: 'h' }, { s: 'amp', v: 24, dt: 'e' }, { s: 'defign', v: 8 }],
@@ -137,6 +138,7 @@ const WMOD = {
   21050086: [{ s: 'atk', v: 12 }, { s: 'bonus', v: 30, el: 'glacio', req: 'chafe' }, { s: 'atk', v: 24, to: 'team', wreq: 'chafe', src: '프리즈 프레임(장착자가 서리 효과 부여 시)' }],
   21050096: [{ s: 'atk', v: 20, to: 'team', wreqAll: ['chafe', 'heal'], src: '노을에 깃든 이슬(장착자가 서리 효과 부여 + 치료 시)' }],
   21050116: [{ s: 'bonus', v: 12 }, { s: 'amp', v: 36, dt: 's', req: ['flare', 'unison'] }, { s: 'res', v: 10, dt: 's', el: 'electro' }, { s: 'amp', v: 30, dt: 'st', el: 'electro', to: 'team', src: '옥궐에 피는 꽃' }],
+  21050126: [{ s: 'atk', v: 12 }, { s: 'bonus', v: 12, dt: 'n', up: .8 }, { s: 'bonus', v: 24, el: 'fusion', req: ['tuneRupture', 'tuneConcord'] }, { s: 'bonus', v: 24, to: 'team', wreq: ['tuneRupture', 'tuneConcord'], src: '악몽의 욕망(장착자가 조화 파동 · 유지 부여 시): 파티 피해 24%' }],
   // 4성
   21010074: [{ s: 'atk', v: 20 }], 21010104: [{ s: 'atk', v: 7.2 }, { s: 'bonus', v: 10.8, dt: 'h' }],
   21010094: [{ s: 'atk', v: 16, treq: STATUS_CAPS }], 21010084: [{ s: 'atk', v: 10 }], 21010064: [{ s: 'atk', v: 12 }],
@@ -191,7 +193,9 @@ const SMOD = {
   35: { el: 'fusion', b: [{ s: 'cr', v: 20, req: 'shield' }, { s: 'bonus', v: 15, el: 'fusion', req: 'shield' }] },
   36: { el: 'electro', b: [{ s: 'bonus', v: 32.5, el: 'electro' }, { s: 'cr', v: 15, req: ['flare', 'unison'] }] },
   37: { el: 'electro', sup: 1, b: [{ s: 'bonus', v: 20, el: 'electro', req: 'flare' }, { s: 'bonus', v: 25, el: 'electro', to: 'next', wreq: 'flare', src: '거울 그림자에 번개가 스치는 찰나' }] },
-  38: { sup: 1, b: [{ s: 'atk', v: 10, to: 'team', wreq: 'heal', src: '추억에 붉게 물든 꽃' }, { s: 'atk', v: 15, to: 'team', wreq: 'heal', req: 'unison', src: '추억에 붉게 물든 꽃(합일을 얻거나 대응하는 캐릭터)' }] }
+  38: { sup: 1, b: [{ s: 'atk', v: 10, to: 'team', wreq: 'heal', src: '추억에 붉게 물든 꽃' }, { s: 'atk', v: 15, to: 'team', wreq: 'heal', req: 'unison', src: '추억에 붉게 물든 꽃(합일을 얻거나 대응하는 캐릭터)' }] },
+  39: { el: 'fusion', b: [{ s: 'atk', v: 40, to: 'next', wreq: 'tuneConcord', wielder: 'anna', src: '욕망의 핏빛 가시관(자가 치료 + 조화 유지 · 이탈 부여 후 반주)' }] },
+  40: { sup: 1, b: [{ s: 'bonus', v: 25, to: 'team', wielder: 'lucielle', src: '내일을 품은 맹세(파티 치료 + 자신 HP 차감): 공명 효율 1%당 전체 속성 피해 0.1%, 250%에서 최대 25%' }] }
 };
 
 /* ---------- 공명자 모델 ----------
@@ -237,6 +241,26 @@ const CHARS = [
         { s: 'cr', v: 10, dt: 'e', to: 'team', src: '빛바랜 꿈결: 등장 캐릭터의 에코 어빌리티 크리티컬 10%(공명 효율 260%)' },
         { s: 'cd', v: 20, dt: 'e', to: 'team', src: '빛바랜 꿈결: 등장 캐릭터의 에코 어빌리티 크리티컬 피해 20%(공명 효율 260%)' }],
     note: '3.8 게임 데이터 기준입니다. 릴리의 버프는 거의 다 본인 공명 효율에 비례합니다. 공명 효율 190%를 넘기면 1%마다 공격력이 0.1%씩 붙어 260%에서 「꿈내음」·「빛바랜 꿈결」 스택당 공격력이 최대 7%가 되고, 에코 어빌리티 크리티컬 10% · 크리티컬 피해 20%도 같이 최대가 됩니다. 그래서 공명 효율 260%가 컷이고, 계산은 260%를 맞춘 기준입니다. 「빛바랜 꿈결」은 합일을 얻거나 대응하는 캐릭터에게만 들어가고, 「꿈내음」은 파티 전원에게 들어갑니다. 합일 파티에서 릴리가 주는 공격력은 꿈내음 28% + 빛바랜 꿈결 28% + 전용 무기 16% + 세트 25%로 최대 97%입니다. 릴리 본인은 합일을 얻거나 대응하지 않습니다.' },
+  // ===== 4.0 =====
+  { id: 'anna', rid: 0, release: Date.UTC(2026, 11, 22, 3), name: '안나', q: 5, el: 'fusion', wt: 5, icon: '', role: 'sub', pw: 44, p: { n: 55, l: 30, s: 12, i: 3 }, ap: [], f: ['group'], w: 21050126, w4: 21050104, set: 24,
+    modes: {
+      tuneRupture: { n: '조화 파동', set: 24, ap: ['tuneRupture'],
+        b: [{ s: 'amp', v: 40, to: 'next', req: 'tuneRupture', src: '안나 반주(조화 파동): 받는 캐릭터가 조화 파동 · 이탈을 걸면 전체 피해 부스트 15% → 40%, 16초' },
+            { s: 'amp', v: 15, to: 'next', reqNot: 'tuneRupture', src: '안나 반주(조화 파동): 전체 피해 부스트 15%, 16초' },
+            { s: 'bonus', v: 40, to: 'next', src: '피의 각성: 피의 탐닉 40스택을 쓰고 반주하면 다음 캐릭터 피해 보너스 40%, 16초' },
+            { s: 'bonus', v: 40, dt: 'n', up: .8, src: '개화: 공명 해방 후 일반 공격 피해 보너스 40%, 8초' }] },
+      tuneConcord: { n: '조화 유지', set: 39, ap: ['tuneConcord'],
+        b: [{ s: 'amp', v: 15, to: 'next', src: '안나 반주(조화 유지): 전체 피해 부스트 15%, 16초' },
+            { s: 'amp', v: 25, dt: 'n', to: 'next', src: '안나 반주(조화 유지): 일반 공격 피해 부스트 25%, 16초' },
+            { s: 'bonus', v: 40, to: 'next', src: '피의 각성: 피의 탐닉 40스택을 쓰고 반주하면 다음 캐릭터 피해 보너스 40%, 16초' },
+            { s: 'bonus', v: 40, dt: 'n', up: .8, src: '개화: 공명 해방 후 일반 공격 피해 보너스 40%, 8초' }] }
+    },
+    note: '4.0 게임 데이터 기준입니다. 전투 전에 공명 모드를 고릅니다. 에이메스처럼 조화 파동을 직접 거는 메인과는 조화 파동 모드(반주 부스트 40%), 그 밖의 메인 · 일반 공격 딜러와는 조화 유지 모드(일반 공격 부스트 25% + 전용 세트 공격력 40%)를 씁니다. 공명 해방으로 피의 탐닉 40스택을 채운 뒤 평타 4단 → 반주까지 이어야 「피의 각성」 피해 보너스 40%가 넘어갑니다. 조화도 파괴 증폭과 조화 유지 피해(방어력 무시)는 계산에 넣지 않았고, 안나 본인의 딜 규모는 추정치입니다.' },
+  { id: 'lucielle', rid: 0, release: Date.UTC(2027, 0, 14, 2), name: '루시엘', q: 5, el: 'spectro', wt: 3, icon: '', role: 'sup', pw: 16, p: { l: 50, n: 30, o: 20 }, ap: ['heal', 'tuneRupture', 'tuneConcord'], f: ['heal'], w: 21030086, w4: 21030024, set: 40,
+    b: [{ s: 'amp', v: 25, to: 'team', src: '반주 · 정의의 부름: 파티 전원 전체 피해 부스트 25%, 30초' },
+        { s: 'atk', v: 40, to: 'others', req: ['tuneRupture', 'tuneConcord'], uniq: 'lucHeart', src: '빚어낸 심장 · 동조 + 추격: 회수 채비를 가진 채 조화 파동 · 유지 이탈을 건 캐릭터 공격력 20% + 20%(공명 효율 260%)' },
+        { s: 'atk', v: 20, to: 'others', reqNot: ['tuneRupture', 'tuneConcord'], treqOther: 'tuneConcord', uniq: 'lucHeart', src: '빚어낸 심장 · 동조: 파티원이 조화 유지 · 이탈을 걸면 파티 전원 공격력 20%(공명 효율 260%)' }],
+    note: '2027년 1월 14일 4.0 후반 픽업으로 나옵니다. 수치는 4.0 게임 데이터 기준이라 출시 때 바뀔 수 있습니다. 공명 효율 100% 초과분 0.8%마다 공격력이 0.1%씩 붙어 260%에서 동조 · 추격이 각각 20%로 최대가 되고, 전용 세트 「내일을 품은 맹세」는 250%에서 최대입니다. 계산은 공명 효율 260%를 맞춘 기준입니다. 공명 해방 전에 「빚어낸 심장」 4pt를 채워야 파티에 「회수 채비」가 들어갑니다.' },
   { id: 'jingran', rid: 1212, role: 'main', pw: 104, p: { h: 80, o: 15, i: 5 }, ap: ['shield'], f: ['aoe'], w: 21010076, w4: 21010104, set: 35, b: [] },
   { id: 'qingxiao', rid: 1413, role: 'main', pw: 102, p: { h: 50, l: 30, o: 20 }, ap: ['tuneStrain'], f: ['move'], w: 21020106, w4: 21020017, set: 34, b: [] },
   { id: 'suisui', rid: 1110, role: 'sup', pw: 18, p: { s: 50, l: 30, st: 20 }, ap: ['chafe', 'heal'], f: ['heal', 'group'], w: 21050096, w4: 21050024, set: 33,
@@ -419,6 +443,16 @@ const PRESETS = [
         { k: 'mid', m: ['aemeath', 'denia', 'lupa'], n: '치사 대신 루파' },
         { k: 'mid', m: ['aemeath', 'lynae', 'mornye'], n: '조화 파동 모드 파티' },
         { k: 'f2p', m: ['aemeath', 'lupa', 'verina'], n: '모노 용융 계열, 힐러는 벨리나' }] },
+  { id: 'anna_rupture', t: '에이메스 · 안나 조화 파동', tag: '역경의 탑', m: ['aemeath', 'anna', 'mornye'],
+    d: '4.0 안나의 대표 조합입니다. 안나와 에이메스를 모두 조화 파동 모드로 두면, 안나 반주의 전체 피해 부스트가 40%로 오르고 피의 각성 피해 보너스 40%까지 에이메스에게 들어갑니다.',
+    v: [{ k: 'best', m: ['aemeath', 'anna', 'lucielle'], n: '루시엘(1/14 출시) — 조화 파동을 거는 에이메스 공격력을 40%까지 올려 줍니다' },
+        { k: 'mid', m: ['aemeath', 'lynae', 'lucielle'], n: '안나 대신 린네' },
+        { k: 'mid', m: ['aemeath', 'anna', 'shorekeeper'], n: '모니에가 없을 때 파수인' },
+        { k: 'f2p', m: ['aemeath', 'anna', 'verina'], n: '힐러를 벨리나로' }] },
+  { id: 'anna_concord', t: '쇄명 · 안나 일반 공격 파티', tag: '역경의 탑', m: ['suoming', 'anna', 'mornye'],
+    d: '안나를 조화 유지 모드로 두고 일반 공격 부스트 25%와 전용 세트 공격력 40%를 쇄명에게 넘기는 파티입니다.',
+    v: [{ k: 'mid', m: ['suoming', 'anna', 'shorekeeper'], n: '모니에 대신 파수인' },
+        { k: 'mid', m: ['camellya', 'anna', 'lucielle'], n: '카멜리아 일반 공격 파티(루시엘 1/14 출시)' }] },
   { id: 'sigrika', t: '시그리카 에코 파티', tag: '역경의 탑', m: ['sigrika', 'qiuyuan', 'ciaccona'],
     d: '구원 반주가 에코 피해 50% 부스트, 시그리카가 파티 기류·에코 피해를 올려 줍니다.',
     v: [{ k: 'best', m: ['sigrika', 'qiuyuan', 'lily'], n: '힐러를 릴리로 — 이 파티는 릴리 세트를 찬란한 광휘로(공명 효율 260%)' },
@@ -504,9 +538,9 @@ const PRESETS = [
 ];
 // 자동 편성 가중치용: 추천 조합(정석·대체·입문) 목록
 /* ---------- 커뮤니티 정보 (자동 편성 보정용, 데이터는 src/data/community.json) ----------
-   COMMUNITY_TEAMS: 공략 사이트(wuwabuild.com 공명자 빌드, 3.7 기준 — Prydwen 역경의 탑 순위를 따름)에 올라온 추천 파티.
+   COMMUNITY_TEAMS: 공략 사이트(wuwabuild.com 공명자 빌드 — Prydwen 역경의 탑 순위를 따름)에 올라온 추천 파티.
                     [종류, 이름, 캐릭터…] 종류 best = 대표 조합, mid = 대체, f2p = 입문
-   CHAR_TIER      : 같은 사이트의 3.7 역경의 탑 티어(0 = T0 … 6 = T4). 계산 모델이 놓치는 손맛 · 메커니즘 차이를 조금 보정합니다. */
+   CHAR_TIER      : 같은 사이트의 역경의 탑 티어(0 = T0 … 6 = T4). 계산 모델이 놓치는 손맛 · 메커니즘 차이를 조금 보정합니다. */
 const COMMUNITY_TEAMS = D_COMMUNITY.teams;
 const TIER_N = ['T0', 'T0.5', 'T1', 'T1.5', 'T2', 'T3', 'T4'];
 const CHAR_TIER = Object.fromEntries(Object.entries(D_COMMUNITY.tiers).flatMap(([t, ids]) => ids.map(id => [id, TIER_N.indexOf(t)])));
@@ -622,7 +656,14 @@ const ROT = {
     loop: ['변주 → 점프', '낙하 공격 → E', 'E → 회피', '평타 2', '공명 회로 강공', '강공 → 공명 해방', '공명 해방', '교체', '반주'] },
   jingran: { ft: 15, loop: ['변주', '공명 해방', '강공', '평타 2~4', '강공', 'E', '평타', '강공', 'E', '평타', '강공', '반주'], tip: '사이클이 느린 편이라 퀵스왑 여지가 적습니다.' },
   iuno: { ft: 7, full: true, loop: ['변주', 'E → 에코/공명 해방으로 캔슬', '공명 해방', '점프 → 대시', '평타 1·2 → E', 'E → 대시', '평타 1·2 → E', 'E', '강공(교체)', '반주'], tip: '공중에 떠 있는 시간이 길어 퀵스왑이 어렵습니다.' },
-  lily: { ft: 6, src: '명조 전술 릴리 가이드 사이클',
+  anna: { ft: 8, src: '게임톡 띵조해 안나 공략',
+    open: ['E', '평타 → E로 욕망의 골짜기 100', 'E (몸을 사르는 욕망 → 붉은 달의 그림자)', '공명 해방', '평타 꾹 1~4단', '강화 E (탐욕 · 월식)', '반주'],
+    loop: ['변주 (욕망의 골짜기 70)', 'E (30 → 100)', 'E (몸을 사르는 욕망 → 붉은 달의 그림자)', '공명 해방', '평타 꾹 1~4단', '강화 E (탐욕 · 월식)', '반주'],
+    tip: '공명 해방으로 피의 탐닉 40스택을 채운 뒤 평타 4단을 쳐야 하고, 그 뒤 8초 안에 반주해야 「피의 각성」(다음 캐릭터 피해 보너스 40%)이 넘어갑니다.' },
+  lucielle: { ft: 8, src: '4.0 게임 스킬 설명으로 정리(출시 전)',
+    loop: ['변주 (흑석 에너지 50)', 'E (50 → 폭우철 · 모조품)', '물결을 좇는 동행 1~3단 (빚어낸 심장 4pt)', '에코 + 공명 해방 (회수 채비)', '반주'],
+    tip: '「빚어낸 심장」 4pt를 채우고 공명 해방을 써야 파티 전원이 「회수 채비」를 받아 공격력 버프가 켜집니다. 메인 딜러 바로 앞 순서보다 맨 앞에 두고, 안나 · 린네의 반주를 메인에게 넘깁니다.' },
+  lily: { ft: 6, src: '사용자 제보 사이클(명함 · 전용 무기 기준)',
     open: ['공명 스킬', '강공(평꾹)', '에코 + 공명 해방', '반주'],
     loop: ['변주', '강공(평꾹)', '에코 + 공명 해방', '반주'],
     tip: '변주로 들어가면 공명 스킬을 건너뛰고 바로 강공격으로 넘어갑니다. 강공격(평타 꾹)으로 치료가 나가야 「빛바랜 꿈결」과 전용 무기 효과가 켜지고, 그 뒤 반주로 빠져야 파티에 들어갑니다. 공명 해방으로 요람의 레퀴엠을 켜 두면 다른 캐릭터가 변주로 들어올 때마다 꿈내음이 쌓입니다.' },
@@ -937,15 +978,34 @@ const ECHO_COSTS = [4, 3, 1];
      e : [코스트, 주옵션] 5개   er : 공명 효율 목표(%, 장비로 맞추는 값)   set : 소나타 세트   echo : 메인 에코 이름
    첫 번째 builds가 기본값이라 에코 입력 · 에코 계산기가 그 배치로 시작합니다. */
 const ECHO_REC = {
+  anna: {
+    sub: ['크리티컬 · 크리티컬 피해', '공명 효율(120~125%까지)', '일반 공격 피해 보너스', '공격력%'],
+    builds: [
+      { n: '조화 파동 (에이메스)', set: 24, echo: '하이와티아', er: 120,
+        e: [[4, 'cr'], [3, 'el'], [3, 'el'], [1, 'atkP'], [1, 'atkP']],
+        d: '욕망의 핏빛 가시관 5세트는 조화 유지 · 이탈을 걸어야 켜지므로, 조화 파동에서는 역광 속 눈부신 서약을 씁니다. 하이와티아를 쓰고 반주하면 다음 캐릭터의 전체 속성 피해가 10% 더 오릅니다(계산에는 넣지 않음).' },
+      { n: '조화 유지 (일반 공격 메인 · 범용)', set: 39, echo: '폴레모스', er: 120,
+        e: [[4, 'cr'], [3, 'el'], [3, 'el'], [1, 'atkP'], [1, 'atkP']],
+        d: '자가 치료와 조화 유지 · 이탈을 안나 혼자 다 하므로 다음 캐릭터 공격력 40%를 바로 넘겨줍니다. 폴레모스를 쓰고 반주하면 공격력이 10% 더 붙습니다(계산에는 넣지 않음).' }
+    ]
+  },
+  lucielle: {
+    sub: ['공명 효율', 'HP%', 'HP(고정)'],
+    builds: [
+      { n: '내일을 품은 맹세', set: 40, echo: '공명의 메아리 · 사토리스', er: 250,
+        e: [[4, 'hpP'], [3, 'er'], [3, 'er'], [1, 'hpP'], [1, 'hpP']],
+        d: '메인 에코 사토리스가 메인 슬롯에서 공명 효율 10%를 주므로, 이 10%를 뺀 250%가 목표입니다(합쳐서 260%). 전용 무기 미야오면 241%에서 9%, 4성 화려한 악곡이면 부옵션으로 34%쯤 더 채워야 합니다.' }
+    ]
+  },
   lily: {
     sub: ['공명 효율', '크리티컬(15%까지)', '크리티컬 피해', 'HP%'],
     builds: [
       { n: '합일 파티', set: 38, echo: '해형살', er: 250,
         e: [[3, 'er'], [3, 'er'], [1, 'hpP'], [1, 'hpP'], [1, 'hpP']],
-        d: '메인 에코는 3코스트 해형살입니다. 메인 슬롯에 끼우면 공명 효율이 10% 올라가는데 이 수치는 장비 칸에 안 잡히니, 장비로 250%만 맞추면 실제로는 260%가 되어 릴리 버프가 모두 최대가 됩니다. 전용 무기 럴러바이의 부옵션(77%)과 3코스트 주옵션 2개(32% + 32%)로 241%가 되고, 나머지 9%만 부옵션으로 채우면 됩니다.' },
+        d: '메인 에코는 3코스트 해형살입니다. 메인 슬롯에 끼우면 공명 효율이 10% 올라가므로, 이 10%를 뺀 250%가 목표입니다(합쳐서 260%에서 릴리 버프가 모두 최대). 게임 속성 화면 수치에 이 10%가 이미 들어 있다면 260%를 맞추면 됩니다. 전용 무기 럴러바이의 부옵션(77%)과 3코스트 주옵션 2개(32% + 32%)로 241%가 되고, 나머지 9%만 부옵션으로 채우면 됩니다.' },
       { n: '에코 스킬 파티', set: 7, echo: '돌아갈 곳이 없는 오류', er: 260,
         e: [[4, 'hpP'], [3, 'er'], [3, 'er'], [1, 'hpP'], [1, 'hpP']],
-        d: '메인 에코는 4코스트 돌아갈 곳이 없는 오류입니다. 해형살 같은 메인 슬롯 공명 효율 보너스가 없어서 장비로 260%를 다 맞춰야 하고, 부옵션으로 19% 정도를 더 채워야 합니다.' }
+        d: '메인 에코는 4코스트 돌아갈 곳이 없는 오류입니다. 공명 효율 10%는 에코 어빌리티를 쓴 뒤 20초 동안만 붙으므로 그 없이 260%를 맞추는 기준이고, 부옵션으로 19% 정도를 더 채워야 합니다.' }
     ]
   }
 };
@@ -1380,7 +1440,7 @@ const EL_KO = { '응결': 'glacio', '용융': 'fusion', '전도': 'electro', '�
 const COND_KO = [
   ['이상 효과', STATUS_CAPS], ['전자 효과', 'flare'], ['합일', 'unison'], ['실드', 'shield'], ['서리 효과', 'chafe'],
   ['암흑 효과', 'bane'], ['풍식 효과', 'erosion'], ['광학 효과', 'frazzle'], ['불꽃 효과', 'fusionBurst'],
-  ['조화 밀집', 'tuneStrain'], ['조화 파동', 'tuneRupture'], ['해킹', 'hack']
+  ['조화 밀집', 'tuneStrain'], ['조화 유지', 'tuneConcord'], ['조화 파동', 'tuneRupture'], ['해킹', 'hack']
 ];
 const DT_KO = [['일반 공격', 'n'], ['강공격', 'h'], ['공명 스킬', 's'], ['공명 해방', 'l'], ['에코 어빌리티', 'e'], ['반주 스킬', 'o'], ['협동 공격', 'c']];
 
@@ -1556,6 +1616,13 @@ const CHAIN_FIX = {
   lily: { 1: [{ s: 'atk', v: 28, to: 'team', uniq: 'lilyScent', src: 'S1: 변주 스킬 1회에 꿈내음 2스택 → 한 사이클에 최대 4스택(공격력 28%)' }],
     2: [{ s: 'cr', v: 8, to: 'team', src: 'S2: 꿈내음 1스택당 크리티컬 2% · 크리티컬 피해 6%(1돌 4스택 기준 8% / 24%)' }, { s: 'cd', v: 24, to: 'team' }],
     6: [{ s: 'mv', v: 100, dt: 'h' }, { s: 'mv', v: 700, dt: 'i', note: 'S6: 변주 스킬 · 영원한 피어남 회절 피해 700% 증가' }] },
+  anna: { 1: [{ s: 'mv', v: 20, dt: 'n', src: 'S1: 검은 달의 무곡 배율 100% 상승(일반 공격 피해 중 무곡 비중만큼 환산)' }],
+    2: [{ s: 'bonus', v: 40, to: 'next', mode: 'tuneRupture', src: 'S2: 조화 파동 모드에서 피의 각성 피해 보너스 +40%' }],
+    3: [{ s: 'mv', v: 60, dt: 'n', src: 'S3: 월식 · 영원한 밤 배율 80% 상승' }], 4: [{ s: 'atk', v: 20 }], 5: [{ s: 'mv', v: 50, dt: 'l' }],
+    6: [{ s: 'amp', v: 25, to: 'next', src: 'S6: 피의 각성을 받은 다음 캐릭터 전체 피해 부스트 25%' }, { s: 'cd', v: 300, dt: 'n', up: .7 }] },
+  lucielle: { 1: [{ s: 'atk', v: 40, to: 'team', uniq: 'lucHeart', src: 'S1: 공명 해방 때 파티 전원에게 동조 · 추격(공격력 40%)' }],
+    2: [{ s: 'cd', v: 40, to: 'team', req: ['tuneRupture', 'tuneConcord'], src: 'S2: 조화 파동 · 유지 이탈을 건 캐릭터 크리티컬 피해 40%(공명 효율 260%)' }],
+    3: [], 4: [], 5: [{ s: 'cr', v: 80, dt: 'n' }, { s: 'bonus', v: 40, dt: 'n' }], 6: [{ s: 'mv', v: 40, dt: 'l' }, { s: 'cd', v: 500, dt: 'l' }] },
   hiyuki: { 3: [{ s: 'mv', v: 60, dt: 'st' }, { s: 'mv', v: 50, dt: 'h' }], 6: [{ s: 'cd', v: 40, cond: true }, { s: 'final', v: 25, dt: 'st', to: 'team' }, { s: 'mv', v: 40, dt: 'st' }] },
   lucilla: { 2: [{ s: 'amp', v: 80, el: 'glacio', dt: 'st', to: 'team', mode: 'chafe' }, { s: 'bonus', v: 40, dt: 'e', to: 'team', mode: 'echo' }] },
   suisui: { 2: [{ s: 'cd', v: 50, to: 'team', req: STATUS_CAPS }], 6: [{ s: 'cd', v: 200, dt: 's' }, { s: 'cd', v: 200, dt: 'i' }] },
@@ -1683,7 +1750,7 @@ async function refreshExtra() {
       const info = applyExtra(doc); if (!info) return;
       EXTRA_INFO = { ...info, added: [...((EXTRA_INFO && EXTRA_INFO.added) || []), ...info.added], merged: [...((EXTRA_INFO && EXTRA_INFO.merged) || []), ...info.merged] };
       const names = info.added.concat(info.merged).map(id => CH[id].name);
-      if (names.length) { toast(`게임 데이터 ${info.gameVer} 기준 새 공명자를 반영했습니다: ${names.join(', ')}`); switchTab(state.tab); }
+      if (names.length) { toast(`게임 데이터 ${info.gameVer} 기준 새 공명자를 반영했습니다: ${names.join(', ')}`); if (curView && curView !== 'tools') route(true); else switchTab(state.tab); }
       else paintExtra();
       return;
     } catch (e) { /* 오프라인·파일 없음 → 내장 데이터만 사용 */ }
@@ -1709,9 +1776,12 @@ function save() {
   WRANK_V++;
   lsSet(LS_KEY, JSON.stringify({ owned: [...state.owned], wown: state.wown, ov: state.ov, forced: state.forced, settings: state.settings, parties: state.parties, tab: state.tab, guideHidden: state.guideHidden, grow: state.grow, inv: state.inv, growYield: state.growYield }));
 }
+// 자동 추가로 임시 번호(x1213 …)를 쓰던 공명자가 정식 항목이 되면, 저장된 보유 · 파티 · 설정의 번호를 바꿔 줌
+const ID_ALIAS = { x1512: 'lily', x1213: 'anna', x1513: 'lucielle' };
+const fixIds = t => t && t.replace(/"x(1512|1213|1513)"/g, m => `"${ID_ALIAS[m.slice(1, -1)]}"`);
 function load() {
   try {
-    const d = JSON.parse(lsGet(LS_KEY) || 'null'); if (!d) return false;
+    const d = JSON.parse(fixIds(lsGet(LS_KEY)) || 'null'); if (!d) return false;
     if (Array.isArray(d.owned)) state.owned = new Set(d.owned.filter(id => CH[id]));
     setWown(d.wown && typeof d.wown === 'object' ? d.wown : {}); // normWown이 형식 확인(예전 숫자 형식 → 1자루)
     state.ov = d.ov || {}; state.forced = d.forced || {};
@@ -2055,7 +2125,7 @@ function partyHTML(p, r, pi) {
   let body = '';
   if (r) {
     const chips = [];
-    const pm = presetMatch(p.ids); if (pm) chips.push(`<span class="chip acc" title="${pm.community ? '공략 사이트(wuwabuild.com, 3.7) 추천 파티' : '사이트에 정리된 추천 조합'}">${pm.community ? '커뮤니티 조합' : '추천 조합'} · ${esc(pm.p.t)}${pm.k === 'best' ? '' : pm.k === 'mid' ? ' (대체)' : ' (입문)'}</span>`);
+    const pm = presetMatch(p.ids); if (pm) chips.push(`<span class="chip acc" title="${pm.community ? `공략 사이트(wuwabuild.com, ${D_COMMUNITY.patch}) 추천 파티` : '사이트에 정리된 추천 조합'}">${pm.community ? '커뮤니티 조합' : '추천 조합'} · ${esc(pm.p.t)}${pm.k === 'best' ? '' : pm.k === 'mid' ? ' (대체)' : ' (입문)'}</span>`);
     if (sl.type === 'team') { const tb = tierBias(p.ids.filter(Boolean).length ? p.ids : [], true); const pct = Math.round((tb.f - 1) * 100); if (tb.tier && Math.abs(pct) >= 1) chips.push(`<span class="chip" title="자동 편성 순위에만 쓰는 보정입니다. 메인 딜러 커뮤니티 티어 ${tb.tier}(계산 모델 평가 ${tb.c ? Math.round(tb.c.rel * 100) + '%' : '-'} · 티어 기대 ${tb.c ? Math.round(tb.c.tgt * 100) + '%' : '-'})와 서브 · 서포터 티어를 반영합니다. 설정 → 커뮤니티 평가 반영에서 바꿀 수 있어요.">커뮤니티 ${esc(tb.tier)} · 순위 보정 ${pct > 0 ? '+' : ''}${pct}%</span>`); }
     chips.push(r.hasHeal ? '<span class="chip ok">힐러 있음</span>' : r.hasShield ? '<span class="chip ok">실드 있음</span>' : '<span class="chip warn">힐·실드 없음</span>');
     Object.entries(r.modes || {}).forEach(([id, k]) => chips.push(`<span class="chip acc">${esc(CH[id].name)} · ${esc(CH[id].modes[k].n)}</span>`));
@@ -3565,7 +3635,7 @@ function mainEchoHTML(c, d) {
       <div class="me-sets">${sets}</div><div class="d">${esc(e.d).replace(/\n/g, '<br>')}</div></div></div>`;
   };
   return `<h3>추천 메인 에코 <small>${x.src === 'guide' ? '공략 사이트 추천' : '게임 데이터로 추정'}</small></h3>${x.m.map((eid, i) => row(String(eid), i)).join('')}
-    <p class="note" style="margin:8px 0 0">${x.src === 'guide' ? '출처: wuwabuild.com 공명자 빌드(3.7) · ldshop.gg 에코 가이드. 이름 · 효과는 게임 데이터 기준입니다.' : '공략 정보가 아직 없어, 추천 세트에 속하고 속성 · 주력 공격 유형과 맞는 4코스트 에코를 골랐습니다.'} 금색 세트 표시는 이 공명자의 추천 세트와 같은 세트입니다.</p>`;
+    <p class="note" style="margin:8px 0 0">${x.src === 'guide' ? `출처: wuwabuild.com 공명자 빌드(${D_COMMUNITY.patch}) · ldshop.gg 에코 가이드. 이름 · 효과는 게임 데이터 기준입니다.` : '공략 정보가 아직 없어, 추천 세트에 속하고 속성 · 주력 공격 유형과 맞는 4코스트 에코를 골랐습니다.'} 금색 세트 표시는 이 공명자의 추천 세트와 같은 세트입니다.</p>`;
 }
 // 스킬 설명: public/skills/<rid>.json (tools/build_skills.py가 게임 데이터로 만듦) — 이 화면을 열 때만 받아 옴
 const SKILL_CACHE = {};
@@ -3696,6 +3766,7 @@ function route(keepScroll) {
 function showView(r, keepScroll) {
   if (r.v !== 'home' && !VIEWS.includes(r.v)) { navigate('', true); setTimeout(() => toast('없는 페이지라 홈으로 이동했어요.'), 300); return; }
   let v = VIEWS.includes(r.v) ? r.v : 'home';
+  if (v === 'character' && ID_ALIAS[r.a]) { navigate(`character/${ID_ALIAS[r.a]}`, true); return; }
   if (v === 'character' && !CH[r.a]) v = 'characters';
   const prev = curView; curView = v;
   $$('#main > .view').forEach(x => { x.hidden = x.dataset.view !== v; });

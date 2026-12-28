@@ -1,7 +1,7 @@
 {
  "_about": "자동 편성 보정용 커뮤니티 정보. 패치마다 예약 작업(또는 사람이)이 갱신합니다. teams: [종류(best·mid·f2p), 이름, 캐릭터 id…], tiers: 역경의 탑 티어별 캐릭터 id",
- "patch": "3.8",
- "updated": "2026-11-15",
+ "patch": "4.0",
+ "updated": "2026-12-28",
  "source": "wuwabuild.com 공명자 빌드 · 티어(Prydwen 역경의 탑 순위 기준)",
  "teams": [
   [
@@ -409,6 +409,41 @@
    "encore",
    "lupa",
    "mortefi"
+  ],
+  [
+   "best",
+   "안나 조화 파동",
+   "aemeath",
+   "anna",
+   "mornye"
+  ],
+  [
+   "best",
+   "안나 조화 유지",
+   "suoming",
+   "anna",
+   "mornye"
+  ],
+  [
+   "mid",
+   "안나 조화 파동",
+   "aemeath",
+   "anna",
+   "shorekeeper"
+  ],
+  [
+   "mid",
+   "안나 · 루파",
+   "anna",
+   "lupa",
+   "mornye"
+  ],
+  [
+   "mid",
+   "안나 · 린네",
+   "anna",
+   "lynae",
+   "mornye"
   ]
  ],
  "tiers": {
@@ -421,7 +456,6 @@
    "denia",
    "iuno",
    "lucilla",
-   "suoming",
    "chisa",
    "lily",
    "mornye",
@@ -435,7 +469,9 @@
    "lynae",
    "qiuyuan",
    "rebecca",
-   "verina"
+   "verina",
+   "suoming",
+   "anna"
   ],
   "T1": [
    "augusta",
@@ -453,7 +489,6 @@
   "T1.5": [
    "carlotta",
    "jinhsi",
-   "brant",
    "rover_aero"
   ],
   "T2": [
@@ -462,7 +497,8 @@
    "zani",
    "cantarella",
    "changli",
-   "rover_spectro"
+   "rover_spectro",
+   "brant"
   ],
   "T3": [
    "camellya",

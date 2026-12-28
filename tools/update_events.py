@@ -380,6 +380,11 @@ try:
         if not cur:
             continue
         lo = max(ended) if ended else 0; hi = max(latest[(t, x['f5'][0])] for x in cur)
+        # 번호가 끊긴 배너는 지난 시기 것(예: 3.8 후반 히유키 95 ↔ 4.0 안나 97)이라 넣지 않음
+        cids = [latest[(t, x['f5'][0])] for x in cur]; first = min(cids)
+        while first - 1 in vby[t] and first - 1 > lo:
+            first -= 1
+        lo = max(lo, first - 1)
         ref = max(cur, key=lambda x: latest[(t, x['f5'][0])])
         have = {x['f5'][0] for x in cur}
         for vid in sorted(vby[t]):
@@ -399,11 +404,28 @@ try:
 except Exception as e:
     print('배너 보충 생략:', e, file=sys.stderr)
 
+# 직접 적은 일정(tools/events-manual.json): 공지에서 못 읽는 콜라보 튜닝 · 미리 발표된 다음 배너. 같은 배너가 공지에서 들어오면 공지를 씀
+def add_manual(out):
+    try:
+        man = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'events-manual.json'), encoding='utf-8'))['items']
+    except Exception as e:
+        print('직접 적은 일정 생략:', e, file=sys.stderr); return
+    for m in man:
+        if T(m['e']) < NOW.timestamp() - PAST_DAYS * 86400:
+            continue
+        if any(x['k'] == m['k'] and x.get('f5') == m['f5'] and (T(x.get('s')) or 0) < T(m['e']) and T(m['s']) < T(x['e']) for x in out):
+            continue
+        out.append({**m, 'manual': 1})
+    out.sort(key=lambda x: (x.get('s') or x['e'], x['k']))
+
+
+add_manual(out)
+
 # 버전 정보: 부제 · 시작(업데이트 점검 끝) · 끝(다음 버전 시작, 모르면 그 버전 픽업이 끝나는 시각)
 vinfo = {}
 for v, st in sorted(versions.items(), key=lambda kv: tuple(map(int, kv[0].split('.')))):
     nxt = [versions[w] for w in versions if tuple(map(int, w.split('.'))) > tuple(map(int, v.split('.')))]
-    end = min(nxt) if nxt else max([x['e'] for x in out if x['k'] in ('char', 'weapon') and (x.get('s') or '') >= st] or [None])
+    end = min(nxt) if nxt else max([x['e'] for x in out if x['k'] in ('char', 'weapon', 'event') and (x.get('s') or '') >= st] or [None])
     vinfo[v] = {'title': VTITLE.get(v) or VTITLE.get('en:' + v) or '', 'ko': bool(VTITLE.get(v)), 's': st, 'e': end}
 names = {f'{k}:{i}': n for (k, i), n in KO_NAME.items() if n and any(i in (x.get('f5', []) + x.get('f4', [])) for x in out)}
 

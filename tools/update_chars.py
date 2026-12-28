@@ -114,7 +114,7 @@ EL_KO = {'응결': 'glacio', '용융': 'fusion', '전도': 'electro', '기류': 
 DT_KO = {'일반 공격': 'n', '강공격': 'h', '공명 스킬': 's', '공명 해방': 'l', '에코 스킬': 'e', '에코 어빌리티': 'e', '협동 공격': 'c', '변주 스킬': 'i'}
 # 게임 공식 역할 태그(roletag.json) → 앱의 능력 키
 TAG_AP = {1: 'heal', 9: 'coord', 24: 'erosion', 25: 'flare', 26: 'chafe', 27: 'fusionBurst', 28: 'frazzle', 29: 'bane',
-          33: 'tuneRupture', 34: 'tuneRupture', 35: 'tuneStrain', 36: 'tuneStrain', 37: 'echo', 38: 'hack', 39: 'unison'}
+          33: 'tuneRupture', 36: 'tuneStrain', 40: 'tuneConcord', 37: 'echo', 38: 'hack', 39: 'unison'}
 TAG_DT = {4: 'n', 5: 'h', 6: 's', 7: 'l', 9: 'c', 37: 'e'}
 TAG_ELAMP = {14: 'havoc', 15: 'aero', 16: 'electro', 17: 'fusion', 18: 'glacio', 19: 'spectro'}
 TAG_DTAMP = {20: 'n', 21: 'h', 22: 's', 23: 'l', 31: 'c', 32: 'e'}

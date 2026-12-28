@@ -20,7 +20,7 @@ public/                 그대로 올라가는 파일
   codes.json            리딤 코드 모음 (tools/update_codes.py가 3시간마다 공략 사이트에서 모음 · tools/codes-manual.json으로 직접 추가)
   tower.json            역경의 탑 시즌 구성 · 한국어 텍스트 (자동 생성)
   echoes.json           공명자별 추천 메인 에코 (자동 생성, 아이콘은 assets/echo/)
-  events.json           픽업 · 이벤트 일정 (자동 갱신)
+  events.json           픽업 · 이벤트 일정 (자동 갱신 · 공지에서 못 읽는 배너는 tools/events-manual.json에 직접 적음)
   chars-extra.json      새 공명자 (자동 갱신)
   Index.html            예전 주소(Index.html#/…)를 새 주소로 넘겨 주는 페이지
 server/                 로그인 · 설정 동기화 서버 (Cloudflare Workers + D1)
