@@ -1,6 +1,6 @@
 /* 띵조 AUTO TEAM MAKER — 앱 코드 (Vite가 묶어서 배포) */
 import './styles/app.css';
-import { gk, pickDisjoint, pickPlans, scoreSlots } from './plans.js';
+import { distinctPlans, gk, pickDisjoint, pickPlans, scoreSlots } from './plans.js';
 import D_RAW_WEAPONS from './data/raw-weapons.json';
 import D_RAW_SETS from './data/raw-sets.json';
 import D_RAW_TOWER from './data/raw-tower.json';
@@ -839,7 +839,7 @@ const ECHO_PRESETS = {
   start: { n: '입문', cr: 30, cd: 20, elem: 30, atk: 40, flat: 350 }
 };
 const MIN_ROT = 25;
-const DEFAULT_SETTINGS = { preset: 'std', enemyLv: 100, baseRes: 10, rot: 0, weapon: 'sig', upcoming: false, parties: 3, towerMode: true, presetBias: 8, tierBias: 100 };
+const DEFAULT_SETTINGS = { preset: 'std', enemyLv: 100, baseRes: 10, rot: 0, weapon: 'sig', upcoming: false, parties: 3, towerMode: true, presetBias: 8, tierBias: 100, goal: 'balance' };
 
 // --- 캐릭터 인덱스 구성 ---
 const CH = {};
@@ -1738,6 +1738,7 @@ const state = {
   owned: new Set(CHARS.map(c => c.id)), ov: {}, forced: {}, settings: { ...DEFAULT_SETTINGS }, wown: WOWN, wFilter: 'all', wQuery: '',
   parties: [], tab: 'tower-build', rosterFilter: 'all', rosterQuery: '', presetFilter: 'all', dbView: 'chars',
   infoSeason: null, fieldHeal: 'need', fieldPref: 'comfort', swap: null, swapFilter: 'all', guideHidden: false,
+  plans: null, // 편성안 비교 { list: [파티 목록 …], sel: 보고 있는 안 } — 저장하지 않음. 저장되는 것은 고른 안(state.parties)뿐
   towerStatus: { kind: 'idle', msg: '내장 데이터 사용 중' }
 };
 
@@ -1751,6 +1752,7 @@ const fixIds = t => t && t.replace(/"x(1512|1213|1513)"/g, m => `"${ID_ALIAS[m.s
 function load() {
   try {
     const d = JSON.parse(fixIds(lsGet(LS_KEY)) || 'null'); if (!d) return false;
+    state.plans = null;
     if (Array.isArray(d.owned)) state.owned = new Set(d.owned.filter(id => CH[id]));
     setWown(d.wown && typeof d.wown === 'object' ? d.wown : {}); // normWown이 형식 확인(예전 숫자 형식 → 1자루)
     state.ov = d.ov || {}; state.forced = d.forced || {};
@@ -1839,14 +1841,14 @@ function ctxFor(zone) { const s = curSeason(); return { settings: state.settings
 /* 보유 무기 분배: 지금 편성된 모든 파티에 걸쳐, 무기마다 보유한 자루 수만큼만 쓰도록 나눠 줍니다.
    1) 파티마다 분배 없이 계산(모드 · 파티 피해) 2) 캐릭터마다 「지금 남은 무기 중 1순위를 못 받으면 잃는 피해」를 재서
    가장 많이 잃는 캐릭터부터 남은 무기 중 1순위(재련 높은 자루부터)를 줍니다. 직접 고른 무기는 먼저 빼 둡니다. */
-let _walloc = { k: null, v: null };
-function wAlloc() {
+const _walloc = new Map(); // 안을 여러 개 비교하므로 묶음마다 결과를 기억
+function wAlloc(parties = state.parties) {
   if (state.settings.weapon !== 'own' || !Object.keys(WOWN).length) return null;
-  const key = WRANK_V + '|' + state.settings.towerMode + '|' + state.parties.map(p => p.slot + ':' + p.ids.join(',')).join(';');
-  if (_walloc.k === key) return _walloc.v;
+  const key = WRANK_V + '|' + state.settings.towerMode + '|' + parties.map(p => p.slot + ':' + p.ids.join(',')).join(';');
+  if (_walloc.has(key)) return _walloc.get(key);
   const left = {}; Object.keys(WOWN).forEach(id => { left[id] = wCopies(id).slice(); });
-  const res = state.parties.map(() => ({})); const mem = [];
-  state.parties.forEach((p, pi) => {
+  const res = parties.map(() => ({})); const mem = [];
+  parties.forEach((p, pi) => {
     const r = evalPartyRaw(p); if (!r) return;
     r.team.forEach(m => {
       if (!m || m.c.ref) return;
@@ -1867,10 +1869,11 @@ function wAlloc() {
     if (x.av.length) { const w = x.av[0].id; res[x.pi][x.id] = { w, r: left[w].shift(), share: w !== x.rk[0].id, want: x.rk[0].id }; }
     else res[x.pi][x.id] = { w: CH[x.id].w4, r: 1, none: true, want: x.rk[0].id };
   }
-  return (_walloc = { k: key, v: res }).v;
+  if (_walloc.size > 12) _walloc.clear();
+  _walloc.set(key, res); return res;
 }
-function evalParty(p) {
-  const a = wAlloc(); const pi = a ? state.parties.indexOf(p) : -1;
+function evalParty(p, parties = state.parties) {
+  const a = wAlloc(parties); const pi = a ? parties.indexOf(p) : -1;
   if (pi < 0 || !a[pi] || !Object.keys(a[pi]).length) return evalPartyRaw(p);
   const ov = { ...state.ov };
   Object.entries(a[pi]).forEach(([id, x]) => { ov[id] = { ...(ov[id] || {}), w: x.w, r: x.r, _share: x.share, _noOwn: x.none }; });
@@ -1899,8 +1902,9 @@ function presetMatch(ids) { return presetTeams().find(x => sameTeam(ids, x.m)) |
 function presetBias(ids) { const w = (state.settings.presetBias ?? 8) / 100; if (!w) return 1; const m = presetMatch(ids); return m ? 1 + w * PB_TIER[m.k] : 1; }
 
 /* ---------- 자동 편성 ---------- */
-// 주어진 후보 풀과 현재 파티(고정 포함)로 새 편성을 계산해 돌려줌 (화면·상태는 건드리지 않음)
-function planParties(pool, parties) { return drain(planPartiesGen(pool, parties)); }
+const goalOf = () => state.settings.goal === 'sum' ? 'sum' : 'balance'; // 편성 기준: 균형 우선(기본) · 합산 피해 우선
+const soloMatch = (id, zone) => { const sn = curSeason().data; const rec = sn ? zoneRec(sn, zone) : []; return !rec.length || rec.includes(CH[id].el); };
+// 주어진 후보 풀과 현재 파티(고정 포함)로 편성안을 최대 3개 계산해 돌려줌 (화면·상태는 건드리지 않음)
 function* planPartiesGen(pool, parties) {
   const plan = slotPlan();
   const baseCtx = { ...ctxFor(null), zone: null };
@@ -1922,43 +1926,56 @@ function* planPartiesGen(pool, parties) {
   const tf = v => Math.log(Math.max(v, 1e-4)); // 파티 간 균형을 맞추는 방향으로 편성
   const memo = new Map(); const zctx = {}; // 같은 파티 · 같은 구역 계산은 한 번만
   const zoneScore = (ids, z) => { const k = ids.join('|') + '@' + z; if (!memo.has(k)) memo.set(k, bestTeam(ids, zctx[z] || (zctx[z] = ctxFor(z)))); return memo.get(k); };
-  const sn = curSeason().data;
   // 점수 계산을 미리 조금씩(구역별 계산은 memo에 저장돼 아래에서 다시 씀)
   const zAll = [...new Set(plan.flatMap(key => SLOT[key].type === 'team' ? SLOT[key].zones : []))];
   for (const [ci, t] of cands.entries()) { if (ci % 12 === 11) yield .78 + .02 * ci / cands.length; zAll.forEach(z => zoneScore(t.ids, z)); }
   tierBias(cands[0] ? cands[0].ids : []); yield .8;
-  const lists = [];
-  for (const [i, key] of plan.entries()) { yield .8 + .18 * i / plan.length; lists.push((() => {
-    const p = parties[i];
-    if (p && p.locked) return [{ ids: p.ids.slice(), _s: 0, locked: true }];
-    const sl = SLOT[key];
-    if (sl.type === 'solo') {
-      const rec = sn ? zoneRec(sn, sl.zones[0]) : [];
-      const sc = pool.filter(id => CH[id].role !== 'sup').map(id => {
-        const r = bestTeam([id, null, null], ctxFor(sl.zones[0]));
-        const match = !rec.length || rec.includes(CH[id].el);
-        return { ids: [id, null, null], raw: r.score * (match ? 1 : 0.3), match };
-      });
-      const best = Math.max(...sc.map(x => x.raw), 1);
-      return sc.map(x => ({ ...x, _s: 0.35 * tf(x.raw / best) }));
-    }
-    const sc = cands.map(t => {
-      const raw = sl.zones.reduce((a, z) => { const r = zoneScore(t.ids, z); return a + r.score * teamPenalty(r); }, 0) / sl.zones.length * presetBias(t.ids);
-      return { ids: t.ids, raw: raw * tierBias(t.ids) };
-    });
-    const best = Math.max(...sc.map(x => x.raw), 1);
-    return sc.map(x => ({ ...x, _s: tf(x.raw / best) }));
+  const goal = goalOf();
+  const slots = [];
+  for (const [i, key] of plan.entries()) { yield .8 + .15 * i / plan.length; slots.push((() => {
+    const p = parties[i], sl = SLOT[key];
+    if (p && p.locked) return { type: sl.type, locked: true, items: [{ ids: p.ids.slice(), locked: true }] };
+    if (sl.type === 'solo') return { type: 'solo', items: pool.filter(id => CH[id].role !== 'sup').map(id =>
+      ({ ids: [id, null, null], raw: bestTeam([id, null, null], ctxFor(sl.zones[0])).score * (soloMatch(id, sl.zones[0]) ? 1 : 0.3) })) };
+    return { type: 'team', items: cands.map(t => {
+      const raw = sl.zones.reduce((a, z) => { const r = zoneScore(t.ids, z); return a + r.score * teamPenalty(r); }, 0) / sl.zones.length;
+      return { ids: t.ids, raw, bias: presetBias(t.ids) * tierBias(t.ids) };
+    }) };
   })()); }
+  yield .95;
   // 파티 슬롯을 먼저 탐색하면 가지치기가 잘 됨
   const order = plan.map((k, i) => i).sort((a, b) => (SLOT[plan[a]].type === 'solo') - (SLOT[plan[b]].type === 'solo'));
-  const picked = pickDisjoint(order.map(i => lists[i]), false);
-  const chosen = []; order.forEach((i, j) => { chosen[i] = picked[j]; });
-  return plan.map((key, i) => {
-    const old = parties[i];
-    if (old && old.locked) return { ...old, slot: key };
-    const c = chosen[i];
-    return { slot: key, ids: c ? c.ids.slice() : [null, null, null], locked: false };
+  const pickBy = (g, n) => { const lists = scoreSlots(slots, g); return pickPlans(order.map(i => lists[i]), n); };
+  // 보유 무기를 나눠 쓰면 안마다 피해가 달라짐 → 합산 우선은 안을 넉넉히(균형 우선의 안 포함) 뽑아 실제 계산값으로 다시 고름
+  const recheck = goal === 'sum' && state.settings.weapon === 'own';
+  const picks = recheck ? [...pickBy('sum', 8), ...pickBy('balance', 3)] : pickBy(goal, 3);
+  yield .99;
+  const list = (picks.length ? picks : [[]]).map(picked => {
+    const chosen = []; order.forEach((i, j) => { chosen[i] = picked[j]; });
+    return plan.map((key, i) => {
+      const old = parties[i];
+      if (old && old.locked) return { ...old, ids: old.ids.slice(), slot: key };
+      const c = chosen[i];
+      return { slot: key, ids: c ? c.ids.slice() : [null, null, null], locked: false };
+    });
   });
+  return recheck ? distinctPlans(list.map(ps => [planStats(ps).rank, ps]).sort((a, b) => b[0] - a[0]).map(x => x[1])) : list;
+}
+/* 편성안 한 개의 비교 수치. weak: 가장 약한 파티 번호(단일 칸 제외), noHeal: 힐 · 실드가 없는 파티 수,
+   rank: 합산 우선 순위용(두 구역을 도는 파티는 평균, 힐 · 실드 없음과 추천 속성이 아닌 단일 캐릭터는 자동 편성과 같은 감점) */
+function planStats(parties) {
+  const rs = parties.map(p => evalParty(p, parties));
+  let total = 0, weak = -1, noHeal = 0, rank = 0;
+  rs.forEach((r, i) => {
+    if (!r) return;
+    const sl = SLOT[parties[i].slot], all = [r.totalDmg, ...(r.dpsAlt || [])];
+    total += r.totalDmg;
+    rank += all.reduce((a, b) => a + b, 0) / all.length * (sl.type === 'solo' ? (soloMatch(parties[i].ids.find(Boolean), sl.zones[0]) ? 1 : 0.3) : teamPenalty(r));
+    if (sl.type !== 'team') return;
+    if (weak < 0 || r.totalDmg < rs[weak].totalDmg) weak = i;
+    if (!r.hasHeal && !r.hasShield) noHeal++;
+  });
+  return { rs, total, weak, noHeal, rank };
 }
 let optRun = 0;
 // 자동 편성: 16ms마다 잠깐 쉬면서 계산(화면이 멈추지 않음). 다시 누르면 이전 계산은 버림
@@ -1976,9 +1993,34 @@ async function optimize(silent, opt = {}) {
       if (performance.now() - t > 16) { if (btn) btn.textContent = `계산 중… ${Math.round(n.value * 100)}%`; await new Promise(r => setTimeout(r, 0)); if (my !== optRun) return; t = performance.now(); }
     }
   } finally { if (my === optRun) { if (btn) btn.textContent = '자동 편성'; if (box) box.removeAttribute('aria-busy'); } }
-  state.parties = res;
+  state.plans = { list: res, sel: 0 }; state.parties = res[0];
   touchQuiet = !!opt.quiet; try { save(); } finally { touchQuiet = false; } renderBuild();
-  if (!silent) toast(`${state.parties.length}파티를 자동 편성했습니다.`);
+  if (!silent) toast(res.length > 1 ? `편성안 ${res.length}개를 만들었습니다. 눌러서 비교해 보세요.` : `${state.parties.length}파티를 자동 편성했습니다.`);
+}
+// 다른 편성안으로 바꿈. 보던 안에서 직접 바꾼 캐릭터 · 고정은 그 안에 남겨 둠
+function choosePlan(i) {
+  const P = state.plans; if (!P || !P.list[i] || i === P.sel) return;
+  P.list[P.sel] = state.parties; P.sel = i; state.parties = P.list[i];
+  save(); renderBuild();
+  const b = $(`#plans [data-plan="${i}"]`); if (b) b.focus({ preventScroll: true });
+}
+function renderPlans() {
+  const box = $('#plans'), slots = slotPlan().join();
+  if (state.plans && state.plans.list.some(ps => ps.map(p => p.slot).join() !== slots)) state.plans = null; // 파티 수가 바뀜
+  const P = state.plans; if (P) P.list[P.sel] = state.parties;
+  box.hidden = !P || P.list.length < 2;
+  if (box.hidden) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="plans-h"><b>편성안 비교</b><span class="note">안을 누르면 아래 파티가 바뀝니다. 보고 있는 안만 저장됩니다.</span></div><div class="plans-g">${P.list.map((ps, i) => {
+    const s = planStats(ps), on = i === P.sel;
+    const names = ps.map((p, pi) => `${pi + 1}파티 ${p.ids.filter(Boolean).map(id => CH[id].name).join(' · ') || '비어 있음'} ${s.rs[pi] ? fmt(s.rs[pi].totalDmg) : ''}`);
+    return `<button class="plan" data-plan="${i}" aria-pressed="${on}" title="${esc(names.join('\n'))}" aria-label="${esc(`${i + 1}안, 합산 피해 ${fmt(s.total)}, ${names.join(', ')}`)}">
+      <span class="plan-top"><b>${i + 1}안</b>${on ? '<span class="chip acc">보는 중</span>' : ''}${s.noHeal ? `<span class="chip warn">힐·실드 없음 ${s.noHeal}</span>` : ''}</span>
+      <span class="plan-sum"><span class="k">합산 피해</span><span class="num">${fmt(s.total)}</span></span>
+      ${ps.map((p, pi) => { const ids = p.ids.filter(Boolean); return `<span class="plan-row${pi === s.weak ? ' weak' : ''}"><span class="plan-m">${ids.map(id => portraitHTML(CH[id], { tag: 'span' })).join('')}</span><span class="plan-n">${ids.length ? esc(CH[ids[0]].name) : '비어 있음'}</span><span class="num">${s.rs[pi] ? fmt(s.rs[pi].totalDmg) : '-'}</span></span>`; }).join('')}
+      ${s.weak >= 0 ? `<span class="plan-weak">가장 약한 파티 <span class="num">${fmt(s.rs[s.weak].totalDmg)}</span> · ${s.weak + 1}파티</span>` : ''}
+    </button>`;
+  }).join('')}</div>`;
+  $$('[data-plan]', box).forEach(b => b.addEventListener('click', () => choosePlan(+b.dataset.plan)));
 }
 function ensureParties() {
   const plan = slotPlan();
@@ -2021,7 +2063,9 @@ function renderBuild() {
   segP.innerHTML = partyOptions().map(n => `<button data-v="${n}" aria-pressed="${n === state.settings.parties}">${n}파티</button>`).join('');
   $$('button', segP).forEach(b => b.addEventListener('click', () => { state.settings.parties = +b.dataset.v; ensureParties(); optimize(true); }));
   $('#build-season').innerHTML = seasonStripHTML() + `<span>· ${state.settings.towerMode ? '구역별 저항·버프 반영' : '탑 버프 미반영'}</span>`;
-  const results = state.parties.map(evalParty);
+  $$('#seg-goal button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === goalOf()));
+  renderPlans();
+  const results = state.parties.map(p => evalParty(p));
   const used = state.parties.flatMap(p => p.ids.filter(Boolean).map(gk));
   const dup = used.length - new Set(used).size;
   const teamIdx = state.parties.map((p, i) => i).filter(i => SLOT[state.parties[i].slot].type === 'team' && results[i]);
@@ -2095,7 +2139,7 @@ function partyHTML(p, r, pi) {
   if (r) {
     const chips = [];
     const pm = presetMatch(p.ids); if (pm) chips.push(`<span class="chip acc" title="${pm.community ? `공략 사이트(wuwabuild.com, ${D_COMMUNITY.patch}) 추천 파티` : '사이트에 정리된 추천 조합'}">${pm.community ? '커뮤니티 조합' : '추천 조합'} · ${esc(pm.p.t)}${pm.k === 'best' ? '' : pm.k === 'mid' ? ' (대체)' : ' (입문)'}</span>`);
-    if (sl.type === 'team') { const tb = tierBias(p.ids.filter(Boolean).length ? p.ids : [], true); const pct = Math.round((tb.f - 1) * 100); if (tb.tier && Math.abs(pct) >= 1) chips.push(`<span class="chip" title="자동 편성 순위에만 쓰는 보정입니다. 메인 딜러 커뮤니티 티어 ${tb.tier}(계산 모델 평가 ${tb.c ? Math.round(tb.c.rel * 100) + '%' : '-'} · 티어 기대 ${tb.c ? Math.round(tb.c.tgt * 100) + '%' : '-'})와 서브 · 서포터 티어를 반영합니다. 설정 → 커뮤니티 평가 반영에서 바꿀 수 있어요.">커뮤니티 ${esc(tb.tier)} · 순위 보정 ${pct > 0 ? '+' : ''}${pct}%</span>`); }
+    if (sl.type === 'team' && goalOf() !== 'sum') { const tb = tierBias(p.ids.filter(Boolean).length ? p.ids : [], true); const pct = Math.round((tb.f - 1) * 100); if (tb.tier && Math.abs(pct) >= 1) chips.push(`<span class="chip" title="자동 편성 순위에만 쓰는 보정입니다. 메인 딜러 커뮤니티 티어 ${tb.tier}(계산 모델 평가 ${tb.c ? Math.round(tb.c.rel * 100) + '%' : '-'} · 티어 기대 ${tb.c ? Math.round(tb.c.tgt * 100) + '%' : '-'})와 서브 · 서포터 티어를 반영합니다. 설정 → 커뮤니티 평가 반영에서 바꿀 수 있어요.">커뮤니티 ${esc(tb.tier)} · 순위 보정 ${pct > 0 ? '+' : ''}${pct}%</span>`); }
     chips.push(r.hasHeal ? '<span class="chip ok">힐러 있음</span>' : r.hasShield ? '<span class="chip ok">실드 있음</span>' : '<span class="chip warn">힐·실드 없음</span>');
     Object.entries(r.modes || {}).forEach(([id, k]) => chips.push(`<span class="chip acc">${esc(CH[id].name)} · ${esc(CH[id].modes[k].n)}</span>`));
     if (r.invalid) chips.push('<span class="chip warn">합일 상대 없음</span>');
@@ -2431,7 +2475,7 @@ function applyShare(d) {
   state.ov = ov; state.forced = d.f || {};
   state.settings = { ...DEFAULT_SETTINGS, ...(d.s || {}) };
   state.parties = (d.p || []).filter(p => SLOT[p.slot]).map(p => ({ slot: p.slot, ids: (p.ids || []).map(id => (id && CH[id]) ? id : null), locked: !!p.locked }));
-  save(); ensureParties(); switchTab('tower-build');
+  state.plans = null; save(); ensureParties(); switchTab('tower-build');
 }
 function openShare(prefill) {
   $('#share-out').value = ''; $('#share-copy').disabled = true; $('#share-len').textContent = '';
@@ -3812,6 +3856,7 @@ function init() {
   $('#roster-search').addEventListener('input', e => { state.rosterQuery = e.target.value; renderRoster(); });
   bindSeg('#seg-solo', () => state.settings.solo ? '1' : '0', v => { state.settings.solo = v === '1'; state.settings.parties = state.settings.solo ? Math.max(4, Math.min(7, state.settings.parties === 3 ? 4 : state.settings.parties)) : Math.min(4, state.settings.parties); state.parties.forEach(p => p.locked = false); optimize(true); toast(state.settings.solo ? '1~3층 단일 캐릭터 추천을 켰습니다.' : '단일 캐릭터 추천을 껐습니다.'); });
   bindSeg('#seg-tower', () => state.settings.towerMode ? '1' : '0', v => { state.settings.towerMode = v === '1'; optimize(true); });
+  bindSeg('#seg-goal', goalOf, v => { state.settings.goal = v; optimize(true); });
   bindSeg('#seg-weapon', () => state.settings.weapon, v => setWeaponMode(v));
   bindWeapons();
   bindSeg('#seg-fheal', () => state.fieldHeal, v => { state.fieldHeal = v; renderField(); });

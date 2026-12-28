@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gk, pickDisjoint, scoreSlots, pickPlans } from '../src/plans.js';
+import { gk, pickDisjoint, scoreSlots, pickPlans, distinctPlans } from '../src/plans.js';
 
 const T = (s, raw) => ({ ids: s.split(''), raw }); // 'ABC' → 메인 A · 서브 B · 서포터 C
 const names = sel => sel.map(t => t ? t.ids.filter(Boolean).join('') : '-').join(' ');
@@ -82,4 +82,17 @@ test('한 캐릭터가 두 파티에 들어가지 않고 안은 최대 3개다',
   const got = plans([team(pool), team(pool), team(pool)], 'sum');
   assert.equal(got.length, 3);
   got.forEach(sel => { const ids = sel.flatMap(t => t.ids); assert.equal(new Set(ids).size, ids.length); });
+});
+
+test('추천 조합 · 커뮤니티 가중치(bias)는 균형 우선에만 쓴다', () => {
+  const slots = [team([{ ...T('ABC', 100), bias: 1 }, { ...T('DEF', 95), bias: 1.2 }])];
+  assert.equal(names(plans(slots, 'balance')[0]), 'DEF');
+  assert.equal(names(plans(slots, 'sum')[0]), 'ABC');
+});
+
+test('순위를 매긴 안에서 메인이 다른 안부터 고르고, 모자라면 조합이 다른 안으로 채운다', () => {
+  const P = (...t) => t.map(x => ({ ids: x.split('') }));
+  const ranked = [P('ABC', 'DEF'), P('DEF', 'ABC'), P('ABX', 'DEF'), P('MNO', 'DEF')];
+  assert.deepEqual(distinctPlans(ranked, 2).map(names), ['ABC DEF', 'MNO DEF']);
+  assert.deepEqual(distinctPlans(ranked, 3).map(names), ['ABC DEF', 'ABX DEF', 'MNO DEF']); // 순위 순서 유지, 자리만 바꾼 안은 제외
 });
