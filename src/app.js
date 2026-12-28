@@ -2046,19 +2046,25 @@ function seasonStripHTML(prefix) {
 
 /* ---------- 탑 편성 렌더 ---------- */
 const GUIDE_SEEN = (() => { try { return localStorage.getItem('ddingjo-atm-guide-seen') === '1'; } catch (e) { return false; } })();
+// 지금 편성 조건 한 줄 요약(옵션을 접어 둬도 무엇으로 계산했는지 보이게)
+function condHTML() {
+  const s = state.settings, lock = state.parties.filter(p => p.locked).length;
+  return [`<b>시즌 ${curSeason().n}</b>`, goalOf() === 'sum' ? '합산 피해 우선' : '균형 우선', s.towerMode ? '탑 버프 반영' : '탑 버프 미반영', { own: '보유 무기', sig: '전용 5성 무기', f2p: '4성 무기' }[s.weapon], s.solo && '1~3층 단일', lock && `고정 ${lock}파티`].filter(Boolean).join('<i>·</i>');
+}
 function renderBuild() {
   ensureParties();
   $('#guide-wrap').hidden = state.guideHidden;
-  // 휴대폰에서는 사용 순서를 한 번 보여 준 뒤부터 접어 둠(펼치기 버튼으로 다시 볼 수 있음)
+  // 사용 순서는 처음 방문 때만 위에 펼쳐 보여 주고, 그다음부터는 결과 아래에 접어 둠
   if (!state.guideHidden) {
-    const small = matchMedia('(max-width: 759px), (max-height: 520px)').matches;
     const seen = GUIDE_SEEN; // 이 방문을 열었을 때 이미 본 적이 있었는지
     if (curView === 'tools' && state.tab === 'tower-build') { try { localStorage.setItem('ddingjo-atm-guide-seen', '1'); } catch (e) { } }
-    const fold = small && seen && !$('#guide-wrap').dataset.open;
+    const fold = seen && !$('#guide-wrap').dataset.open;
     $('#guide-wrap').classList.toggle('folded', fold);
-    $('#guide-toggle').hidden = !(small && seen);
+    $('#guide-toggle').hidden = !seen;
     $('#guide-toggle').textContent = fold ? '펼치기' : '접기';
+    if (seen) $('[data-panel="tower-build"]').append($('#guide-wrap')); // 한 번 본 안내는 결과 아래로
   }
+  $('#cond-text').innerHTML = condHTML();
   const segP = $('#seg-parties');
   segP.innerHTML = partyOptions().map(n => `<button data-v="${n}" aria-pressed="${n === state.settings.parties}">${n}파티</button>`).join('');
   $$('button', segP).forEach(b => b.addEventListener('click', () => { state.settings.parties = +b.dataset.v; ensureParties(); optimize(true); }));
@@ -2103,9 +2109,9 @@ function partyHTML(p, r, pi) {
   const solo = sl.type === 'solo';
   const sn = curSeason().data;
   const head = `<div class="party-head">
-      <div><h3>${pi + 1}파티 ${solo ? '<span class="chip solo">단일</span>' : ''}</h3><div class="zone">${esc(sl.label)} · ${esc(sl.fl)} · 피로도 ${sl.cost}</div></div>
-      <div class="party-dps"><div class="v">${r ? fmt(r.totalDmg) : '-'}</div><div class="k">1사이클 피해${r && r.dpsAlt ? ` · 울림 ${fmt(r.dpsAlt[0])}` : ''}</div>${r ? `<div class="k">약 ${Math.round(r.rot)}초 · 초당 ${fmt(r.dps)}</div>` : ''}
-      <button class="lock" data-lock="${pi}" aria-pressed="${!!p.locked}" style="margin-top:4px">${p.locked ? '고정됨' : '고정'}</button></div>
+      <div><h3>${pi + 1}파티 ${solo ? '<span class="chip solo">단일</span>' : ''}</h3><div class="zone">${esc(sl.label)} · ${esc(sl.fl)} · 피로도 ${sl.cost}</div>
+      <button class="lock" data-lock="${pi}" aria-pressed="${!!p.locked}">${p.locked ? '고정됨' : '고정'}</button></div>
+      <div class="party-dps"><div class="v">${r ? fmt(r.totalDmg) : '-'}</div><div class="k">1사이클 피해${r && r.dpsAlt ? ` · 울림 ${fmt(r.dpsAlt[0])}` : ''}</div>${r ? `<div class="k">약 ${Math.round(r.rot)}초 · 초당 ${fmt(r.dps)}</div>` : ''}</div>
     </div>`;
   if (solo) {
     const id = p.ids[0]; const c = id ? CH[id] : null;
@@ -2612,7 +2618,7 @@ function renderPresets() {
       <div><div class="chips" style="margin-bottom:6px"><span class="chip">${esc(p.tag)}</span>${modes}${missing.length ? `<span class="chip warn">미보유 ${missing.length}</span>` : '<span class="chip ok">전원 보유</span>'}${up}</div><h3>${esc(p.t)}</h3></div>
       <div class="mini-team">${p.m.map((id, i) => `<div class="mini ${state.owned.has(id) ? '' : 'missing'}">${portraitHTML(CH[id])}<div>${esc(CH[id].name)}</div><div class="muted">${['메인', '서브', '서포터'][i]}</div></div>`).join('')}</div>
       <p>${esc(p.d)}</p>
-      <div class="foot"><div><span class="num" style="font-weight:600;font-size:17px">${fmt(r.totalDmg)}</span> <span class="note">1사이클 피해 · 약 ${Math.round(r.rot)}초 · 초당 ${fmt(r.dps)} (탑 버프 제외)</span></div>
+      <div class="foot"><div><span class="num" style="font-weight:600;font-size:16px">${fmt(r.totalDmg)}</span> <span class="note">1사이클 피해 · 약 ${Math.round(r.rot)}초 · 초당 ${fmt(r.dps)} (탑 버프 제외)</span></div>
         <span class="gear" style="max-width:100%"><select id="pl-${p.id}" aria-label="넣을 파티">${opts}</select><button class="btn sm" data-pload="${p.id}">편성에 넣기</button></span></div>
       ${vHTML}
     </article>`;
@@ -2712,7 +2718,7 @@ function renderTowerInfo() {
       const ranked = cands.map(t => bestTeam(t.ids, ctx)).sort((a, b) => b.score * teamPenalty(b) - a.score * teamPenalty(a));
       const tops = []; const seen = new Set();
       for (const t of ranked) { if (seen.has(t.ids[0])) continue; seen.add(t.ids[0]); tops.push(t); if (tops.length >= 3) break; }
-      best = `<div><div class="note" style="margin-bottom:6px">내 보유 캐릭터 기준 추천 파티</div><div class="stack" style="gap:8px">${tops.map((t, i) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="rank" style="font-size:15px">${i + 1}</span><div class="mini-team">${t.ids.filter(Boolean).map(id => `<div class="mini">${portraitHTML(CH[id])}<div>${esc(CH[id].name)}</div></div>`).join('')}</div><span class="num note">${fmt(t.totalDmg)}</span></div>`).join('')}</div></div>`;
+      best = `<div><div class="note" style="margin-bottom:6px">내 보유 캐릭터 기준 추천 파티</div><div class="stack" style="gap:8px">${tops.map((t, i) => `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="rank" style="font-size:16px">${i + 1}</span><div class="mini-team">${t.ids.filter(Boolean).map(id => `<div class="mini">${portraitHTML(CH[id])}<div>${esc(CH[id].name)}</div></div>`).join('')}</div><span class="num note">${fmt(t.totalDmg)}</span></div>`).join('')}</div></div>`;
       if (rec.length && z !== 'C34') {
         const solos = pool.filter(id => rec.includes(CH[id].el) && CH[id].role !== 'sup').map(id => bestTeam([id, null, null], ctx)).sort((a, b) => b.totalDmg - a.totalDmg).slice(0, 4);
         if (solos.length) best += `<div><div class="note" style="margin-bottom:6px">1~3층 단일 캐릭터 후보 (속성 접대)</div><div class="mini-team">${solos.map(t => `<div class="mini">${portraitHTML(CH[t.ids[0]])}<div>${esc(CH[t.ids[0]].name)}</div></div>`).join('')}</div></div>`;
@@ -3538,18 +3544,23 @@ function renderCharacters() {
   const chip = (g, v, n, extra = '') => `<button class="fchip" data-cf="${g}" data-v="${v}" aria-pressed="${f[g] === v}">${extra}${n}</button>`;
   const s = f.s.trim().replace(/[\s·]/g, '');
   const list = CHARS.filter(c => (f.el === 'all' || c.el === f.el) && (f.wt === 'all' || String(c.wt) === f.wt) && (f.q === 'all' || String(c.q) === f.q) && (f.role === 'all' || c.role === f.role) && (!f.own || state.owned.has(c.id)) && (!s || c.name.replace(/[\s·]/g, '').includes(s)));
+  const nf = ['wt', 'q', 'role'].filter(k => f[k] !== 'all').length + (f.own ? 1 : 0);
+  const sx = $('.grp.el', el) ? $('.grp.el', el).scrollLeft : 0;
   el.innerHTML = `<div class="container page"><p class="eyebrow">공명자 가이드</p><h1 class="ph-t">공명자 <em>육성 가이드</em></h1><p class="ph-d">공명자를 눌러 기본 스탯, 스킬 · 공명 체인, 추천 무기와 에코 세트, 추천 조합, 육성 재료를 확인하세요.</p>
-    <div class="fbar">
-      <div class="grp"><span class="lbl">속성</span>${chip('el', 'all', '전체')}${Object.entries(EL).map(([k, v]) => chip('el', k, v.n, `<i class="el-i" style="--elc:${v.c}"></i>`)).join('')}</div>
+    <div class="fbar cgf${f.open ? ' open' : ''}">
+      <input type="search" id="cg-s" placeholder="공명자 이름 검색" value="${esc(f.s)}" aria-label="공명자 이름 검색">
+      <button class="btn fbar-t" id="cg-ft" aria-expanded="${!!f.open}">필터${nf ? ` ${nf}` : ''}</button>
+      <div class="grp el"><span class="lbl">속성</span>${chip('el', 'all', '전체')}${Object.entries(EL).map(([k, v]) => chip('el', k, v.n, `<i class="el-i" style="--elc:${v.c}"></i>`)).join('')}</div>
       <div class="grp"><span class="lbl">무기</span>${chip('wt', 'all', '전체')}${Object.entries(WT).map(([k, v]) => chip('wt', k, v)).join('')}</div>
       <div class="grp"><span class="lbl">등급</span>${chip('q', 'all', '전체')}${chip('q', '5', '5성')}${chip('q', '4', '4성')}</div>
       <div class="grp"><span class="lbl">역할</span>${chip('role', 'all', '전체')}${Object.entries(ROLE_N).map(([k, v]) => chip('role', k, v.split('·')[0])).join('')}</div>
       <label class="chk"><input type="checkbox" id="cg-own" ${f.own ? 'checked' : ''}> 보유만</label>
-      <input type="search" id="cg-s" placeholder="공명자 이름 검색" value="${esc(f.s)}" aria-label="공명자 이름 검색">
     </div>
     <p class="note" style="margin:0 0 12px">${list.length}명</p>
     ${list.length ? `<div class="cc-grid wide">${list.map(c => ccHTML(c, { tags: (pick.has(c.rid) ? pickTag(pick.get(c.rid)) : '') + (isUpcoming(c) ? `<span class="tag next">${esc(releaseLabel(c))}</span>` : '') + (c.auto ? '<span class="tag">자동 추가</span>' : '') })).join('')}</div>` : '<div class="empty-note">조건에 맞는 공명자가 없습니다.</div>'}</div>`;
   $$('[data-cf]', el).forEach(b => b.addEventListener('click', () => { f[b.dataset.cf] = b.dataset.v; renderCharacters(); }));
+  $('.grp.el', el).scrollLeft = sx;
+  $('#cg-ft').addEventListener('click', () => { f.open = !f.open; renderCharacters(); $('#cg-ft').focus(); });
   $('#cg-own').addEventListener('change', e => { f.own = e.target.checked; renderCharacters(); });
   let tm; $('#cg-s').addEventListener('input', e => { clearTimeout(tm); tm = setTimeout(() => { f.s = e.target.value; renderCharacters(); const i = $('#cg-s'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); });
 }
@@ -3577,7 +3588,7 @@ function renderCharacter(id) {
       ${full ? `<img class="art" src="${full}" alt="">` : ''}
       <div class="ch-hero-in">
         <div class="crumb"><a href="#/characters">공명자 가이드</a> › ${esc(c.name)}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto">${pk ? pickTag(pk) + '<span class="tag gold">지금 픽업</span>' : ''}${isUpcoming(c) ? `<span class="tag next">${esc(releaseLabel(c))}</span>` : ''}${c.auto ? '<span class="tag">자동 추가 · 추정</span>' : ''}<span class="stars ${c.q === 4 ? 'r4' : ''}" style="font-size:15px">${'★'.repeat(c.q)}</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto">${pk ? pickTag(pk) + '<span class="tag gold">지금 픽업</span>' : ''}${isUpcoming(c) ? `<span class="tag next">${esc(releaseLabel(c))}</span>` : ''}${c.auto ? '<span class="tag">자동 추가 · 추정</span>' : ''}<span class="stars ${c.q === 4 ? 'r4' : ''}" style="font-size:16px">${'★'.repeat(c.q)}</span></div>
         <h1 style="margin:0">${esc(c.name)}</h1>
         <div class="ch-attr"><span><i class="el-i"></i>${EL[c.el] ? EL[c.el].n : ''}</span><span>${WT[c.wt] || ''}</span><span>${ROLE_N[c.role] || ''}</span>${(c.tags || []).slice(0, 3).map(t => `<span>${esc(t)}</span>`).join('')}</div>
         ${c.outro ? `<p class="ch-outro" id="ch-outro" title="눌러서 펼치기 · 접기"><b style="color:var(--gold)">반주 · ${esc(c.outro.n)}</b> ${esc(c.outro.d)}</p>` : ''}
@@ -3596,7 +3607,7 @@ function renderCharacter(id) {
         <div class="box" id="ch-echo"><h3>추천 메인 에코</h3><p class="note" style="margin:0">불러오는 중…</p></div>
         ${c.set ? `<div class="box"><h3>추천 에코 세트</h3>${setHTML(c.set, '5세트')}${(c.set2 || []).map(s => setHTML(s, '2세트')).join('')}</div>` : ''}
         ${echoRecHTML(c)}
-        ${mats.length ? `<div class="box"><h3>육성 재료</h3><div class="mats">${mats.map(([k, n]) => `<div class="mat">${itemIcon(k, 36)}<div><div style="font-size:11px;color:var(--muted)">${n}</div>${esc(itemName(k))}</div></div>`).join('')}</div></div>` : ''}
+        ${mats.length ? `<div class="box"><h3>육성 재료</h3><div class="mats">${mats.map(([k, n]) => `<div class="mat">${itemIcon(k, 36)}<div><div style="font-size:12px;color:var(--muted)">${n}</div>${esc(itemName(k))}</div></div>`).join('')}</div></div>` : ''}
       </aside>
     </div>`;
   $('#ch-own').addEventListener('click', () => { if (state.owned.has(c.id)) state.owned.delete(c.id); else state.owned.add(c.id); save(); paintOwnedChip(); toast(state.owned.has(c.id) ? `${c.name}을(를) 보유 캐릭터에 넣었습니다.` : `${c.name}을(를) 보유 캐릭터에서 뺐습니다.`); renderCharacter(id); });
@@ -3839,6 +3850,7 @@ function init() {
   bindShare();
   bindGrow();
   $('#btn-img').addEventListener('click', savePartyImage);
+  $('#opt-toggle').addEventListener('click', e => { const o = $('#build-opts'); o.hidden = !o.hidden; e.currentTarget.setAttribute('aria-expanded', String(!o.hidden)); });
   $('#share-img').addEventListener('click', () => { closeDlg('#dlg-share'); savePartyImage(); });
   $('#tl-sel').addEventListener('change', e => { state.tlSel = e.target.value; renderTimeline(); });
   $('#swap-close').addEventListener('click', closeSwap);
@@ -3887,7 +3899,7 @@ async function makePartyImage() {
   const parties = state.parties.map(p => ({ p, r: evalParty(p) })).filter(x => x.r);
   const W = 1080, PAD = 40, ROW = 250, H = 210 + parties.length * (ROW + 20) + 70;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const F = (w, s) => `${w} ${s}px "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  const F = (w, s) => `${w} ${s}px "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
   const M = s => `600 ${s}px "IBM Plex Mono", ui-monospace, monospace`;
   // 배경: 검정 + 노란 성운 + 별
   g.fillStyle = '#05060b'; g.fillRect(0, 0, W, H);
@@ -4122,7 +4134,7 @@ function renderTimeline() {
   });
   const notes = TEAM_ROT.filter(t => t.has.every(id => ids.includes(id))).map(t => `<div class="note team-note">${esc(t.t)}${t.src ? ` <span class="muted">출처: ${esc(t.src)}</span>` : ''}</div>`).join('');
   $('#tl-body').innerHTML = `<div class="card tl-card">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">${esc(seq.map(m => m.c.name).join(' → '))}</h2><span class="num"><b style="font-size:18px">약 ${Math.round(T)}초</b> <span class="muted">· 1사이클 ${fmt(r.totalDmg)}</span></span></div>
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">${esc(seq.map(m => m.c.name).join(' → '))}</h2><span class="num"><b style="font-size:20px">약 ${Math.round(T)}초</b> <span class="muted">· 1사이클 ${fmt(r.totalDmg)}</span></span></div>
       ${legend}${bar}<div class="tl-ticks">${ticks.join('')}</div>${notes}</div>
     <div class="card"><h3 style="margin:0 0 8px">순서대로 따라 하기</h3><ol class="tl-list">${rows.join('')}</ol>
       <p class="note">시간은 각 캐릭터의 필드 시간을 동작 종류(평타·강공·해방 등)에 맞게 나눈 추정치입니다. 점선 테두리는 퀵스왑으로 잠깐 꺼내는 구간, 굵은 줄은 공명 해방입니다.</p></div>`;

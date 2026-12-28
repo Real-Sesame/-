@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbit&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 </head>
 <body>
 <header class="site" id="site-top">
@@ -46,7 +46,7 @@
   <section class="view" data-view="app" hidden></section>
   <div class="wrap view" data-view="tools" hidden>
   <div class="tools-head">
-    <div><p class="eyebrow">파티 편성</p><h1 class="ph-t">내 캐릭터로 짜는 <em>최적의 파티</em></h1><p class="ph-d">역경의 탑 · 필드 파티 자동 편성, 1사이클 예상 피해, 딜 사이클, 육성 계산을 한곳에서.</p></div>
+    <div><h1 class="ph-t">내 캐릭터로 짜는 <em>최적의 파티</em></h1><p class="ph-d">역경의 탑 · 필드 파티 자동 편성, 1사이클 예상 피해, 딜 사이클, 육성 계산을 한곳에서.</p></div>
     <div class="top-actions">
       <span class="chip" id="owned-chip">보유 0명</span>
       <button class="btn sm" id="btn-share">공유</button>
@@ -67,7 +67,6 @@
     </nav>
   <!-- 역경의 탑 편성 -->
   <section data-panel="tower-build">
-    <div class="season-strip" id="build-season"></div>
     <div class="guide-wrap" id="guide-wrap">
       <div class="guide-top"><span>사용 순서</span><span style="display:flex;gap:6px"><button class="btn sm" id="guide-toggle" hidden>펼치기</button><button class="btn sm" id="guide-more">자세한 사용 설명</button><button class="btn sm ghost" id="guide-close">안내 닫기</button></span></div>
       <div class="guide">
@@ -76,18 +75,24 @@
         <div><b class="n">3</b><span>초상화를 눌러 교체하고, 무기·에코를 바꾸면 바로 다시 계산됩니다. 마음에 드는 파티는 <b>고정</b>해 두세요.</span></div>
       </div>
     </div>
-    <div class="toolbar">
-      <span><span class="lbl">파티 수</span><span class="seg" id="seg-parties"></span></span>
+    <div class="cond">
+      <button class="cond-b" id="opt-toggle" aria-expanded="false" aria-controls="build-opts"><span class="cond-t" id="cond-text"></span><span class="cond-m">옵션</span></button>
+      <span class="seg" id="seg-parties" role="group" aria-label="파티 수"></span>
+    </div>
+    <div class="opts" id="build-opts" hidden>
       <span><span class="lbl">1~3층 단일 캐릭터</span><span class="seg" id="seg-solo"><button data-v="1">켜기</button><button data-v="0">끄기</button></span></span>
       <span><span class="lbl">편성 기준</span><span class="seg" id="seg-goal"><button data-v="balance">균형 우선</button><button data-v="sum">합산 피해 우선</button></span></span>
       <span><span class="lbl">탑 버프 반영</span><span class="seg" id="seg-tower"><button data-v="1">반영</button><button data-v="0">미반영</button></span></span>
       <span><span class="lbl">기본 무기</span><span class="seg" id="seg-weapon"><button data-v="own">보유 무기</button><button data-v="sig">전용 5성</button><button data-v="f2p">4성</button></span></span>
-      <button class="btn sm" id="btn-img" style="margin-left:auto">편성 이미지 저장</button>
     </div>
     <div class="plans" id="plans" hidden></div>
     <div class="summary" id="build-summary"></div>
     <div class="parties" id="parties"></div>
-    <p class="note" style="margin-top:14px" id="build-note"></p>
+    <div class="build-foot" id="build-foot">
+      <div class="season-strip" id="build-season"></div>
+      <button class="btn sm" id="btn-img">편성 이미지 저장</button>
+    </div>
+    <p class="note" id="build-note"></p>
   </section>
 
   <!-- 필드 -->
