@@ -386,7 +386,7 @@ table.db td.nw { white-space: nowrap; min-width: 92px; }
 /* =====================================================================
    사이트 셸 (가이드 사이트 스타일): 어두운 바탕 + 금색 포인트
    ===================================================================== */
-:root { --f-body: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --f-display: "Space Grotesk", var(--f-body); --gold: var(--accent); --gold-2: var(--accent); --site-w: 1200px; --head-h: 60px; }
+:root { --f-body: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; --f-display: var(--f-body); --f-num: "Space Grotesk", var(--f-body); --gold: var(--accent); --gold-2: var(--accent); --site-w: 1200px; --head-h: 60px; }
 /* 일러스트 위(항상 어두운 영역)는 테마와 관계없이 밝은 금색 */
 .hero, .bnr-main, .bnr-th, .ch-hero, .cc { --gold: #e5c158; --gold-2: #f3da8b; }
 body { font-size: 16px; line-height: 1.6; }
@@ -992,7 +992,7 @@ main a:not([class]) { color: var(--ink); text-underline-offset: 2px; }
    디자인 개편(1.0.40): 글자 6단계(12 · 14 · 16 · 20 · 26 · 제목), 모서리 6 · 10 · 알약,
    금색은 주요 버튼과 현재 선택에만, 카드는 한 겹, 결과를 먼저
    ===================================================================== */
-.party-dps .v, .summary .v, .plan-sum .num, .logo, .hero-meta b, .kv b, .cd .t { font-family: var(--f-display); font-variant-numeric: tabular-nums; }
+.party-dps .v, .summary .v, .plan-sum .num, .logo, .hero-meta b, .kv b, .cd .t { font-family: var(--f-num); font-variant-numeric: tabular-nums; }
 .ph-t { font-size: clamp(26px, 3.4vw, 38px); font-weight: 700; }
 .page { padding-top: 16px; }
 .page > .eyebrow:first-child { display: none; } /* 위쪽 메뉴와 같은 말이라 뺌 */
@@ -1041,6 +1041,10 @@ main a:not([class]) { text-decoration-color: var(--faint); }
 .party-head .lock { margin-top: 8px; }
 .party-head h3 { font-size: 20px; }
 
+.field-row .score { display: block; padding: 0; margin: 0; border: 0; background: none; font: 700 20px var(--f-num); }
+.preset-grid { align-items: start; }
+.acct-form .btn { justify-content: center; }
+
 /* 공명자 목록 필터 */
 .cgf input[type=search] { order: 9; } .fbar-t { display: none; }
 @media (max-width: 759px) {
@@ -1059,6 +1063,7 @@ main a:not([class]) { text-decoration-color: var(--faint); }
   .toast.on { transform: none; }
 
   .cc .tag { padding: 2px 5px; }
+  .field-row > :last-child { grid-column: 2; display: flex; gap: 6px; align-items: baseline; text-align: left; }
   .tools-head { padding: 14px 0 6px; gap: 10px; } .tools-head .ph-t { font-size: 20px; } .tools-head .ph-d { display: none; }
   .tools-head .top-actions { width: 100%; } .tools-head .top-actions .primary { margin-left: auto; }
   .tools-tabs { margin-bottom: 12px; margin-inline: -16px; padding-inline: 8px; }

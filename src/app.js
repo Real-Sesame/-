@@ -2918,6 +2918,8 @@ function paintToolTitle() { const b = $('#tabs .tab[aria-selected="true"]'); doc
 function switchTab(t) {
   state.tab = t;
   $$('#tabs .tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  const nav = $('#tabs'), on = $('#tabs .tab[aria-selected="true"]'); // 좁은 화면: 고른 탭이 보이게 옆으로 넘김
+  if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
   $$('main [data-panel]').forEach(p => { p.hidden = p.dataset.panel !== t; });
   ({ 'grow': renderGrow, 'timeline': renderTimeline, 'field': renderField, 'presets': renderPresets, 'tower-info': renderTowerInfo, 'roster': renderRoster, 'weapons': renderWeapons, 'db': renderDB, 'tower-build': renderBuild }[t] || (() => { }))();
   save();
