@@ -72,7 +72,7 @@
       <div class="guide-top"><span>사용 순서</span><span style="display:flex;gap:6px"><button class="btn sm" id="guide-toggle" hidden>펼치기</button><button class="btn sm" id="guide-more">자세한 사용 설명</button><button class="btn sm ghost" id="guide-close">안내 닫기</button></span></div>
       <div class="guide">
         <div><b class="n">1</b><span><b>보유 캐릭터</b> 탭에서 가진 캐릭터만 남겨 주세요.</span></div>
-        <div><b class="n">2</b><span><b>자동 편성</b>을 누르면 중복 없이 파티를 짜고 예상 딜을 계산합니다.</span></div>
+        <div><b class="n">2</b><span><b>자동 편성</b>을 누르면 중복 없는 편성안을 최대 3개 짜고 예상 딜을 계산합니다.</span></div>
         <div><b class="n">3</b><span>초상화를 눌러 교체하고, 무기·에코를 바꾸면 바로 다시 계산됩니다. 마음에 드는 파티는 <b>고정</b>해 두세요.</span></div>
       </div>
     </div>
@@ -190,6 +190,8 @@
         <article class="card" id="h-build"><h2>역경의 탑 편성</h2>
           <ul class="prose">
             <li><b>파티 수</b>: 3파티는 잔향의 탑 · 심연의 탑 3~4층 · 울림의 탑, 4파티는 심연의 탑 1~2층까지 넣습니다. 피로도가 캐릭터당 10이라 전 층을 돌려면 4파티가 필요합니다.</li>
+            <li><b>편성안 비교</b>: 자동 편성을 누르면 메인 딜러 구성이 서로 다른 안을 최대 3개 보여 줍니다. 안을 누르면 아래 파티가 그 안으로 바뀌고, 보고 있는 안만 저장 · 공유됩니다. 다른 안은 새로 고치면 사라지니 다시 보려면 자동 편성을 누르세요. 고정한 파티는 모든 안에 그대로 들어갑니다. 주황색 숫자가 그 안에서 가장 약한 파티입니다.</li>
+            <li><b>편성 기준</b>: <b>균형 우선</b>은 한 파티에 쏠리지 않게 짜고, 추천 조합 · 커뮤니티 평가 가중치도 함께 봅니다. <b>합산 피해 우선</b>은 가중치 없이 화면에 보이는 피해의 합이 큰 순서로 짭니다(힐·실드 없는 파티는 10% 낮게 봄). 합산이 높아도 약한 파티가 그 구역을 못 깰 수 있으니 가장 약한 파티 피해를 함께 확인하세요.</li>
             <li><b>탑 버프 반영</b>: 현재 시즌의 구역별 저항 증감과 버프를 계산에 넣습니다. 끄면 탑과 상관없는 기본 성능으로 비교합니다.</li>
             <li><b>기본 무기</b>: 무기를 따로 정하지 않은 캐릭터를 <b>보유 무기</b>(보유 무기 탭에 넣은 무기 중 가장 좋은 것) · 전용 5성 · 4성 중 무엇으로 볼지 정합니다. 보유 무기에서는 편성한 모든 파티에 걸쳐 무기마다 보유 개수만큼만 나눠 줍니다.</li>
             <li><b>파티 카드</b>: 초상화(교체), 장비 칸(설정), 공명 모드(여우의 별자리·루실라 등)를 바꿀 수 있습니다. 막대는 파티 안에서 각자 차지하는 딜 비중입니다.</li>
@@ -289,8 +291,8 @@
           <div class="field"><label for="set-lv">적 레벨</label><input type="number" id="set-lv" min="60" max="120" step="1"><span class="hint">방어력 = 8 × 레벨 + 792</span></div>
           <div class="field"><label for="set-res">적 기본 저항(%)</label><input type="number" id="set-res" min="0" max="60" step="1"><span class="hint">탑 구역 보정은 별도 적용</span></div>
           <div class="field"><label for="set-rot">사이클 시간(초)</label><input type="number" id="set-rot" min="0" max="60" step="1"><span class="hint">0이면 자동: 세 캐릭터의 필드 시간 합으로 계산합니다. 1사이클 피해량은 그대로이고, 참고용 초당 피해 = 1사이클 피해 ÷ 사이클 시간</span></div>
-          <div class="field"><label for="set-pbias">추천 조합 가중치</label><select id="set-pbias"><option value="0">끄기</option><option value="4">약하게 (4%)</option><option value="8">보통 (8%)</option><option value="15">강하게 (15%)</option></select><span class="hint">자동 편성에서 추천 조합(사이트 정리 조합 + 공략 사이트 커뮤니티 조합)과 같은 파티의 점수를 올려 줍니다. 정석은 100%, 대체는 70%, 입문은 60%만큼 적용됩니다.</span></div>
-          <div class="field"><label for="set-tbias">커뮤니티 평가 반영</label><select id="set-tbias"><option value="0">끄기 (계산만)</option><option value="50">약하게</option><option value="100">보통</option><option value="200">강하게</option></select><span class="hint">공략 사이트의 3.7 역경의 탑 티어(T0~T4)로 점수를 조금 보정합니다. 보통일 때 메인 딜러 T0 +4.5% ~ T4 −4.5%, 서브 · 서포터 ±1.5%. 계산 모델이 놓치는 조작감 · 메커니즘 차이를 메웁니다.</span></div>
+          <div class="field"><label for="set-pbias">추천 조합 가중치</label><select id="set-pbias"><option value="0">끄기</option><option value="4">약하게 (4%)</option><option value="8">보통 (8%)</option><option value="15">강하게 (15%)</option></select><span class="hint">자동 편성에서 추천 조합(사이트 정리 조합 + 공략 사이트 커뮤니티 조합)과 같은 파티의 점수를 올려 줍니다. 정석은 100%, 대체는 70%, 입문은 60%만큼 적용됩니다. 편성 기준이 합산 피해 우선이면 쓰지 않습니다.</span></div>
+          <div class="field"><label for="set-tbias">커뮤니티 평가 반영</label><select id="set-tbias"><option value="0">끄기 (계산만)</option><option value="50">약하게</option><option value="100">보통</option><option value="200">강하게</option></select><span class="hint">공략 사이트의 3.7 역경의 탑 티어(T0~T4)로 점수를 조금 보정합니다. 보통일 때 메인 딜러 T0 +4.5% ~ T4 −4.5%, 서브 · 서포터 ±1.5%. 계산 모델이 놓치는 조작감 · 메커니즘 차이를 메웁니다. 편성 기준이 합산 피해 우선이면 쓰지 않습니다.</span></div>
           <div class="field"><label for="set-up">출시 전 캐릭터</label><select id="set-up"><option value="0">자동 편성에서 제외</option><option value="1">포함해서 미리 보기</option></select><span class="hint">쇄명(10/22 출시)은 출시일이 지나면 자동으로 포함됩니다. 릴리(3.8)는 추정 수치입니다.</span></div>
         </div>
       </div>

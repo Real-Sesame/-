@@ -9,6 +9,7 @@
 ```
 index.html              화면 뼈대(메뉴 · 각 화면의 틀)
 src/app.js              앱 코드 전체(계산 · 화면)
+src/plans.js            편성안 고르기(겹치지 않는 조합 · 균형/합산 기준 · 서로 다른 안 3개), 테스트는 test/plans.test.js
 src/styles/app.css      디자인
 src/data/*.json         게임 데이터(무기 · 에코 세트 · 육성 재료 · 공명 체인 …)와 패치 노트(patch-notes.json)
 public/                 그대로 올라가는 파일
@@ -36,7 +37,7 @@ tools/                  자동 갱신 스크립트
 ## 고치고 올릴 때
 
 - GitHub 웹에서 파일을 열어 연필(✏️) 버튼으로 고치고 **Commit changes** 하면 자동으로 다시 배포됩니다.
-- 내 컴퓨터에서 미리 보려면 Node.js 설치 후 `npm install` → `npm run dev` (빌드 확인은 `npm run build` → `npm run preview`).
+- 내 컴퓨터에서 미리 보려면 Node.js 설치 후 `npm install` → `npm run dev` (빌드 확인은 `npm run build` → `npm run preview`). 편성안 고르기 테스트는 `npm test`.
 - 패치 노트: 저장소의 `src/data/patch-notes.json`을 고칩니다. 맨 위 버전이 사이트 버전이 됩니다.
 - 자료실 목록은 `src/app.js`의 `LINKS`, 사이트 공지는 `NOTICES`를 고치면 됩니다.
 - 자동 편성 보정: 공략 사이트 추천 파티 · 티어는 `src/data/community.json`(패치마다 갱신). 게임 버전이 바뀌었는데 이 파일의 `patch`가 예전이면 이벤트 갱신 작업이 저장소에 알림 이슈를 만듭니다. 추천 메인 에코는 `src/data/main-echo-picks.json`(게임 영어 이름)을 고치면 다음 자동 갱신 때 반영됩니다.

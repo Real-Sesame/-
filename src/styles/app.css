@@ -993,5 +993,6 @@ main a:not([class]) { color: var(--gold); text-underline-offset: 2px; }
   .plan-row { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 11.5px; }
   .plan-row .num { margin-left: 0; }
   .plan-m { min-width: 0; gap: 2px; }
+  .plan-wi { display: none; }
   .plan-m .portrait { width: 26px; }
 }

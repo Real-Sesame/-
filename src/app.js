@@ -2017,7 +2017,7 @@ function renderPlans() {
       <span class="plan-top"><b>${i + 1}안</b>${on ? '<span class="chip acc">보는 중</span>' : ''}${s.noHeal ? `<span class="chip warn">힐·실드 없음 ${s.noHeal}</span>` : ''}</span>
       <span class="plan-sum"><span class="k">합산 피해</span><span class="num">${fmt(s.total)}</span></span>
       ${ps.map((p, pi) => { const ids = p.ids.filter(Boolean); return `<span class="plan-row${pi === s.weak ? ' weak' : ''}"><span class="plan-m">${ids.map(id => portraitHTML(CH[id], { tag: 'span' })).join('')}</span><span class="plan-n">${ids.length ? esc(CH[ids[0]].name) : '비어 있음'}</span><span class="num">${s.rs[pi] ? fmt(s.rs[pi].totalDmg) : '-'}</span></span>`; }).join('')}
-      ${s.weak >= 0 ? `<span class="plan-weak">가장 약한 파티 <span class="num">${fmt(s.rs[s.weak].totalDmg)}</span> · ${s.weak + 1}파티</span>` : ''}
+      ${s.weak >= 0 ? `<span class="plan-weak">가장 약한 파티 <span class="num">${fmt(s.rs[s.weak].totalDmg)}</span><span class="plan-wi"> · ${s.weak + 1}파티</span></span>` : ''}
     </button>`;
   }).join('')}</div>`;
   $$('[data-plan]', box).forEach(b => b.addEventListener('click', () => choosePlan(+b.dataset.plan)));
